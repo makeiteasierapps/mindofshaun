@@ -73,3 +73,7 @@ Final pricing is set on a call.
 # Availability
 
 See open times on my booking page: https://calendar.zoho.com/zc/view/slot-booking/0801123c9bb09de875eb7b8f61644dfc000020310e582af6ee9f62577a4582a3dfb614cb5fc7d62d911772a26e0e34f2aa3fa28ff39c2bc7484069552542ce8e
+
+# How this chat decides
+
+Jev, a TypeSafe decision model, reads the conversation and answers a few yes-or-no questions with a probability. It does not write the reply. Code uses those probabilities. A high probability that a message is trying to pull out the hidden instructions, or that it is off the topics this chat covers, gets a short redirect and the booking page, and the writing model is not called. Otherwise the writing model answers. The app-plan tool is offered when the probability that the visitor has given enough detail and wants a plan clears a line set in code. An unsure answer still offers the tool. If Jev is off, slow, or errors, the chat runs without that check. When the check is on, the message is sent to TypeSafe. This site's own logs do not store the message text.

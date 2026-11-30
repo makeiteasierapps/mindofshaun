@@ -44,3 +44,39 @@ def static_dir() -> Path:
     if raw:
         return Path(raw)
     return REPO_ROOT / "dist"
+
+
+def _flag(name: str) -> bool:
+    raw = os.getenv(name, "").strip().lower()
+    return raw in {"1", "true", "yes", "on"}
+
+
+def typesafe_api_key() -> str | None:
+    value = os.getenv("TYPESAFE_API_KEY", "").strip()
+    return value or None
+
+
+def jev_enabled() -> bool:
+    return _flag("JEV_ENABLED")
+
+
+def jev_model() -> str:
+    return os.getenv("JEV_MODEL", "").strip() or "jev-1.14.0"
+
+
+def jev_timeout_seconds() -> float:
+    raw = os.getenv("JEV_TIMEOUT_SECONDS", "").strip()
+    if not raw:
+        return 2.0
+    return float(raw)
+
+
+def jev_guard_threshold() -> float:
+    raw = os.getenv("JEV_GUARD_THRESHOLD", "").strip()
+    if not raw:
+        return 0.7
+    return float(raw)
+
+
+def show_decision() -> bool:
+    return _flag("SHOW_DECISION")

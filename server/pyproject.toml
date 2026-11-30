@@ -7,6 +7,7 @@ dependencies = [
     "fastapi[standard]>=0.128",
     "pydantic-ai-slim[anthropic,openai,openrouter,ui]>=1.0",
     "python-dotenv>=1.0",
+    "typesafe-sdk>=0.7.6",
 ]
 
 [dependency-groups]

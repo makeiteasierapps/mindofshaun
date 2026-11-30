@@ -7,6 +7,8 @@ os.environ.setdefault("APP_ENV", "development")
 os.environ.setdefault("ALLOWED_ORIGIN", "https://mindofshaun.com")
 os.environ.setdefault("DAILY_REQUEST_CAP", "400")
 os.environ.setdefault("TRUSTED_PROXY_COUNT", "2")
+os.environ["JEV_ENABLED"] = "false"
+os.environ["SHOW_DECISION"] = "false"
 
 import pytest
 from fastapi.testclient import TestClient

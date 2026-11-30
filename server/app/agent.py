@@ -7,12 +7,14 @@ from pathlib import Path
 os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 
 from pydantic import BaseModel, Field
-from pydantic_ai import Agent, ModelMessage, ToolOutput, UsageLimits
-from pydantic_ai.capabilities import Caching, ProcessHistory
+from pydantic_ai import Agent, ModelMessage, RunContext, ToolOutput, UsageLimits
+from pydantic_ai.capabilities import Caching, PrepareOutputTools, ProcessHistory
 from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.settings import ModelSettings
+from pydantic_ai.tools import ToolDefinition
 
 from app.config import chat_fallback_model, chat_model
+from app.decision import DecisionDeps
 
 HISTORY_MESSAGES = 12
 KNOWLEDGE_PATH = Path(__file__).with_name("knowledge.md")
@@ -113,14 +115,30 @@ def present_app_plan(plan: AppPlan) -> str:
     return "shown"
 
 
+def select_output_tools(
+    ctx: RunContext[DecisionDeps | None],
+    tool_defs: list[ToolDefinition],
+) -> list[ToolDefinition]:
+    """Hide output tools the decision layer did not expose. No deps means every tool stays."""
+    if ctx.deps is None:
+        return tool_defs
+    allowed = ctx.deps.exposed_output_tools
+    return [tool for tool in tool_defs if tool.name in allowed]
+
+
 agent = Agent(
     resolve_model(),
     name="shaun",
     instructions=load_instructions(),
+    deps_type=DecisionDeps | None,
     output_type=[
         str,
         ToolOutput(present_app_plan, name="present_app_plan"),
     ],
-    capabilities=[Caching(), ProcessHistory(keep_last_messages)],
+    capabilities=[
+        Caching(),
+        ProcessHistory(keep_last_messages),
+        PrepareOutputTools(select_output_tools),
+    ],
     model_settings=MODEL_SETTINGS,
 )

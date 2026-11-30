@@ -4,6 +4,7 @@ import { Streamdown, defaultRehypePlugins } from 'streamdown';
 import { useEffect, useState } from 'react';
 
 import { BookLink } from '@/components/BookLink';
+import { DecisionChip, decisionData } from '@/components/DecisionChip';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Bubble, BubbleContent } from '@/components/ui/bubble';
@@ -450,6 +451,7 @@ export function Chat() {
                                     );
                                 }
                                 const parts = message.parts ?? [];
+                                const decision = decisionData(parts);
                                 const lastText = parts.findLastIndex(
                                     (part) => part.type === 'text' && part.text,
                                 );
@@ -482,6 +484,9 @@ export function Chat() {
                                                     }
                                                     return null;
                                                 })}
+                                                {decision ? (
+                                                    <DecisionChip data={decision} reduce={reduce} />
+                                                ) : null}
                                             </MessageContent>
                                         </Message>
                                     </MessageScrollerItem>
