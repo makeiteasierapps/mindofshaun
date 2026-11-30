@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { motion } from 'motion/react';
 
 import { BookLink } from '@/components/BookLink';
@@ -62,7 +62,7 @@ function Hero() {
     );
 }
 
-function Ask() {
+function Ask({ onMatch }) {
     return (
         <section
             id="chat"
@@ -73,14 +73,15 @@ function Ask() {
                 <h2 id="chat-title">Ask about my work</h2>
                 <p>Ask about a project, the stack, or how I ship it.</p>
                 <Suspense fallback={<ChatFallback />}>
-                    <Chat />
+                    <Chat onMatch={onMatch} />
                 </Suspense>
             </div>
         </section>
     );
 }
 
-function Projects() {
+function Projects({ match }) {
+    const matched = projects.find((project) => project.id === match?.id);
     return (
         <section
             id="work"
@@ -89,9 +90,17 @@ function Projects() {
         >
             <div className={wrap}>
                 <h2 id="work-title">Projects</h2>
+                <span className="sr-only" aria-live="polite">
+                    {matched ? `Closest example: ${matched.title}.` : ''}
+                </span>
                 <div className="flex flex-col gap-6">
                     {projects.map((project) => (
-                        <ProjectCard key={project.title} project={project} />
+                        <ProjectCard
+                            key={project.id}
+                            project={project}
+                            matched={project.id === match?.id}
+                            probability={project.id === match?.id ? match.probability : null}
+                        />
                     ))}
                 </div>
             </div>
@@ -193,6 +202,7 @@ function Contact() {
 }
 
 export function Page() {
+    const [match, setMatch] = useState(null);
     return (
         <>
             <a
@@ -232,8 +242,8 @@ export function Page() {
             </header>
             <main id="content">
                 <Hero />
-                <Ask />
-                <Projects />
+                <Ask onMatch={setMatch} />
+                <Projects match={match} />
                 <Process />
                 <About />
                 <Contact />

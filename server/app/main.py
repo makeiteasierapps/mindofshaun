@@ -83,12 +83,24 @@ def decision_chunk(decision: Decision) -> DataChunk | None:
     return DataChunk(type="data-decision", data=decision.public())
 
 
+def match_chunk(decision: Decision) -> DataChunk | None:
+    if decision.match is None:
+        return None
+    return DataChunk(
+        type="data-project",
+        data={"id": decision.match.id, "probability": decision.match.probability},
+    )
+
+
 def _finish(decision: Decision):
     async def on_complete(result: object) -> AsyncIterator[DataChunk]:
         log_complete(result)
         chunk = decision_chunk(decision)
         if chunk is not None:
             yield chunk
+        matched = match_chunk(decision)
+        if matched is not None:
+            yield matched
 
     return on_complete
 
@@ -111,6 +123,9 @@ async def _canned_response(request: Request, decision: Decision) -> Response:
         chunk = decision_chunk(decision)
         if chunk is not None:
             yield chunk
+        matched = match_chunk(decision)
+        if matched is not None:
+            yield matched
         yield FinishStepChunk()
         yield FinishChunk()
         yield DoneChunk()

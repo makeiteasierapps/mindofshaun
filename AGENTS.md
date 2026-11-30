@@ -16,8 +16,10 @@ Truth table:
 - A guard Noul strictly above `JEV_GUARD_THRESHOLD` (default 0.7): block. Stream the canned reply. Do not call the writing model. Equal to the threshold is not a block. The band under the threshold is not a block. Either guard can block.
 - Otherwise each registry Noul is read on its own. Above `0.3` exposes that output tool, including the unsettled band through 0.7. At or below `0.3` hides it.
 - `PrepareOutputTools` in `server/app/agent.py` applies the exposed set. It does not name tools. No deps means show every output tool.
+- Project Nouls are asked in that same `system_one` request, one per `ProjectRoute` in `PROJECTS`. Code ranks them by probability, highest first. A tie keeps registry order.
+- The top project is the match only when its probability is strictly above `PROJECT_MATCH_THRESHOLD` (default 0.6) and the turn was not blocked. Equal to the threshold is not a match. A lower score is not a match. A blocked turn sends no match, even when a project score is high. Fail open sends no ranking and no match.
 
-Logs from `app.decision` are the outcome, each question id, each probability, latency in milliseconds, and on failure the exception type. They never include message text. The `typesafe_sdk` logger stays at WARNING so request bodies are not logged.
+Logs from `app.decision` are the outcome, each question id, each probability, latency in milliseconds, and on failure the exception type. Project scores use that same line. They never include message text or the Noul wording. The `typesafe_sdk` logger stays at WARNING so request bodies are not logged.
 
 Env, read in `server/app/config.py`. Nothing calls TypeSafe until `JEV_ENABLED` is true.
 
@@ -26,11 +28,14 @@ Env, read in `server/app/config.py`. Nothing calls TypeSafe until `JEV_ENABLED` 
 - `JEV_MODEL` — default `jev-1.14.0`.
 - `JEV_TIMEOUT_SECONDS` — default `2`. Retries are off, so this is the whole wait.
 - `JEV_GUARD_THRESHOLD` — default `0.7`. Raise it to block less often. Lower it to block more often.
-- `SHOW_DECISION` — default off. When on, the stream includes a `data-decision` part and the chat shows a collapsed "How I decided" chip. The part has no message text.
+- `PROJECT_MATCH_THRESHOLD` — default `0.6`. The page names a project only when the top score is strictly above this. Raise it to show a match less often.
+- `SHOW_DECISION` — default off. When on, the stream includes a `data-decision` part and the chat shows a collapsed "How I decided" chip. The part has no message text. It includes `projects`: each project id and probability, highest first. The chip's expanded list shows those rows only because the part is present. A match is a separate `data-project` part, `{id, probability}` only, sent whenever there is a match, including when this flag is off.
 
 Add a tool by appending one `ToolRoute` to `ROUTES` in `server/app/decision.py`: the output-tool name, the Noul statement, and the true and false criteria. `build_questions` and `exposed_names` already loop the tuple. No new branch. The tool must already be an output tool on the agent; the filter only hides tools, it does not register them.
 
-Tune the router by editing `ROUTER_HIDE_AT` next to the questions. Tune the guard with `JEV_GUARD_THRESHOLD`. Do not fit either number to a handful of chats.
+Add a project by appending one `ProjectRoute` to `PROJECTS` in that same file, and one object with the same `id` in `src/content.js`. The route carries the id, the Noul statement, and the true and false criteria. `build_questions` and `rank_projects` already loop the tuple. No new ranking code.
+
+Tune the router by editing `ROUTER_HIDE_AT` next to the questions. Tune the guard with `JEV_GUARD_THRESHOLD`. Tune the project match with `PROJECT_MATCH_THRESHOLD`. Do not fit these numbers to a handful of chats.
 
 Tests use a fake Jev client and `FunctionModel`. They must not call the live Jev or Anthropic APIs.
 

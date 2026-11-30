@@ -1,10 +1,10 @@
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import { Streamdown, defaultRehypePlugins } from 'streamdown';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { BookLink } from '@/components/BookLink';
-import { DecisionChip, decisionData } from '@/components/DecisionChip';
+import { DecisionChip, decisionData, projectMatch } from '@/components/DecisionChip';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Bubble, BubbleContent } from '@/components/ui/bubble';
@@ -337,13 +337,56 @@ function AssistantText({ text, live, reduce }) {
     );
 }
 
+const reportNothing = () => {};
+
+function cardMatch(messages, busy) {
+    let end = messages.length;
+    const last = messages[end - 1];
+    if (busy && last?.role === 'assistant') {
+        end -= 1;
+    }
+    for (let index = end - 1; index >= 0; index -= 1) {
+        if (messages[index].role !== 'assistant') {
+            continue;
+        }
+        return projectMatch(messages[index].parts);
+    }
+    return null;
+}
+
+function ProjectMatchLink({ match, reduce }) {
+    function onClick(event) {
+        const card = document.getElementById(match.id);
+        if (!card) {
+            return;
+        }
+        event.preventDefault();
+        card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        card.focus({ preventScroll: true });
+    }
+
+    return (
+        <a
+            href={`#${match.id}`}
+            className="inline-flex min-h-11 items-center px-3 text-[15px] text-bone underline underline-offset-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
+            onClick={onClick}
+        >
+            Closest example: {match.title}
+            <span className="font-mono text-xs tracking-[0.02em] tabular-nums">
+                {' '}
+                · {match.probability.toFixed(2)}
+            </span>
+        </a>
+    );
+}
+
 function hasPlan(messages) {
     return messages.some((message) =>
         (message.parts ?? []).some((part) => part.type === PLAN_TOOL),
     );
 }
 
-export function Chat() {
+export function Chat({ onMatch = reportNothing }) {
     const reduce = usePrefersReducedMotion();
     const [draft, setDraft] = useState('');
     const { messages, sendMessage, status, stop, error, regenerate, clearError } = useChat({
@@ -361,6 +404,14 @@ export function Chat() {
     }).length;
     const showNudge = finishedAssistants >= 3 && !hasPlan(messages);
     const canSend = draft.trim().length > 0 && !busy && !locked && !resting;
+    const closest = cardMatch(messages, busy);
+    const closestKey = closest ? `${closest.id}:${closest.probability}` : '';
+    const closestRef = useRef(closest);
+    closestRef.current = closest;
+
+    useEffect(() => {
+        onMatch(closestRef.current);
+    }, [closestKey, onMatch]);
 
     function submitText(text) {
         const value = text.trim();
@@ -452,6 +503,7 @@ export function Chat() {
                                 }
                                 const parts = message.parts ?? [];
                                 const decision = decisionData(parts);
+                                const example = projectMatch(parts);
                                 const lastText = parts.findLastIndex(
                                     (part) => part.type === 'text' && part.text,
                                 );
@@ -484,6 +536,9 @@ export function Chat() {
                                                     }
                                                     return null;
                                                 })}
+                                                {example ? (
+                                                    <ProjectMatchLink match={example} reduce={reduce} />
+                                                ) : null}
                                                 {decision ? (
                                                     <DecisionChip data={decision} reduce={reduce} />
                                                 ) : null}

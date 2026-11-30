@@ -78,5 +78,12 @@ def jev_guard_threshold() -> float:
     return float(raw)
 
 
+def project_match_threshold() -> float:
+    raw = os.getenv("PROJECT_MATCH_THRESHOLD", "").strip()
+    if not raw:
+        return 0.6
+    return float(raw)
+
+
 def show_decision() -> bool:
     return _flag("SHOW_DECISION")

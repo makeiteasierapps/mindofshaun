@@ -21,6 +21,7 @@ export const profiles = [
 
 export const projects = [
     {
+        id: 'family-aha',
         title: 'Family AHA',
         lede: 'A family app whose evening is written, checked, and illustrated for that family.',
         body: 'The day comes out as a session, researched fact cards, a night story, and a letter from each kid’s animal guide. Overlaps get rewritten, Flux paints the cards, and claims are checked against real sources. Prompts are versioned, each stage is a job you can watch, and every model call is logged with its cost.',
@@ -48,12 +49,14 @@ export const projects = [
         linkLabel: 'familyaha.com',
     },
     {
+        id: 'observatory',
         title: 'Novapaxx / Observatory',
         lede: 'AI that watches a cluster and stays quiet until a person is needed.',
         body: 'Signals open a situation, and a judgment model files it in a closed playbook. Reversible fixes can run on their own. Anything else waits, because the model proposes and code decides whether a write happens.',
         stack: ['Kubernetes', 'Flux', 'FastAPI', 'MongoDB', 'TypeSafe', 'Discord'],
     },
     {
+        id: 'hosting',
         title: 'Hosting platform',
         lede: 'Apps ship from a template onto a cluster I run.',
         body: 'An app starts from a template, publishes an image to GHCR, and rolls out through Flux onto the Kubernetes cluster. Family AHA runs there, and so does the rest of what I host.',

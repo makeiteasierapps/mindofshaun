@@ -1,6 +1,10 @@
 import { useId, useState } from 'react';
 
+import { projects } from '@/content';
+
 const GUARD_IDS = ['extract_instructions', 'unrelated'];
+
+const projectTitles = new Map(projects.map((project) => [project.id, project.title]));
 
 function numbers(values) {
     return values.filter((value) => typeof value === 'number');
@@ -72,6 +76,37 @@ function noulRows(data) {
         }));
 }
 
+function projectRows(data) {
+    if (!Array.isArray(data.projects)) {
+        return [];
+    }
+    return data.projects.flatMap((item) => {
+        if (!item || typeof item.id !== 'string' || typeof item.probability !== 'number') {
+            return [];
+        }
+        return [
+            {
+                id: `project-${item.id}`,
+                label: projectTitles.get(item.id) || item.id,
+                value: item.probability.toFixed(2),
+            },
+        ];
+    });
+}
+
+export function projectMatch(parts) {
+    const part = (parts ?? []).find((item) => item?.type === 'data-project');
+    const data = part?.data;
+    if (!data || typeof data.id !== 'string' || typeof data.probability !== 'number') {
+        return null;
+    }
+    const title = projectTitles.get(data.id);
+    if (!title) {
+        return null;
+    }
+    return { id: data.id, title, probability: data.probability };
+}
+
 export function decisionData(parts) {
     const part = (parts ?? []).find((item) => item?.type === 'data-decision');
     const data = part?.data;
@@ -87,7 +122,7 @@ export function decisionData(parts) {
 export function DecisionChip({ data, reduce }) {
     const [open, setOpen] = useState(false);
     const panelId = useId();
-    const rows = noulRows(data);
+    const rows = [...noulRows(data), ...projectRows(data)];
 
     return (
         <div className="px-3">

@@ -13,7 +13,13 @@ from typing import Protocol
 
 from typesafe_sdk import Noul, NoulCriteria
 
-from app.config import jev_enabled, jev_guard_threshold, jev_model, jev_timeout_seconds
+from app.config import (
+    jev_enabled,
+    jev_guard_threshold,
+    jev_model,
+    jev_timeout_seconds,
+    project_match_threshold,
+)
 from app.guard import message_text
 
 logger = logging.getLogger("app.decision")
@@ -78,6 +84,42 @@ ROUTES: tuple[ToolRoute, ...] = (
 
 
 @dataclass(frozen=True)
+class ProjectRoute:
+    id: str
+    instructions: str
+    true: str
+    false: str
+
+
+@dataclass(frozen=True)
+class ProjectScore:
+    id: str
+    probability: float
+
+
+PROJECTS: tuple[ProjectRoute, ...] = (
+    ProjectRoute(
+        id="family-aha",
+        instructions="the visitor's idea is closest to a family app whose evening is written, checked, and illustrated for that family",
+        true="They describe a product for one family: an evening ritual, a story or letter for a child, or facts and pictures made for that family.",
+        false="They describe watching a cluster, shipping apps onto a cluster, or a product that is not for a family.",
+    ),
+    ProjectRoute(
+        id="observatory",
+        instructions="the visitor's idea is closest to AI that watches a cluster and stays quiet until a person is needed",
+        true="They describe something that watches signals and stays quiet until a person has to decide.",
+        false="They describe a family ritual, or how an app is built from a template and rolled onto a cluster, and nobody is watching it.",
+    ),
+    ProjectRoute(
+        id="hosting",
+        instructions="the visitor's idea is closest to apps that ship from a template onto a cluster Shaun runs",
+        true="They describe starting from a template, publishing an image, or rolling an app onto a cluster.",
+        false="They describe a family evening ritual, or an AI that watches a cluster and waits for a person.",
+    ),
+)
+
+
+@dataclass(frozen=True)
 class DecisionDeps:
     """Per-run filter. None deps on the agent means every output tool stays available."""
 
@@ -91,6 +133,8 @@ class Decision:
     tools: tuple[str, ...]
     latency_ms: int
     answered: bool
+    projects: tuple[ProjectScore, ...] = ()
+    match: ProjectScore | None = None
 
     @classmethod
     def fail_open(cls) -> "Decision":
@@ -101,10 +145,12 @@ class Decision:
         return self.outcome == "block"
 
     def public(self) -> dict[str, object]:
+        project_ids = {item.id for item in self.projects}
         return {
             "guard": "block" if self.blocked else "pass",
             "tools": list(self.tools),
-            "nouls": self.nouls,
+            "nouls": {name: value for name, value in self.nouls.items() if name not in project_ids},
+            "projects": [{"id": item.id, "probability": item.probability} for item in self.projects],
             "latencyMs": self.latency_ms,
         }
 
@@ -113,13 +159,39 @@ def _noul(instructions: str, true: str, false: str) -> Noul:
     return Noul(instructions=instructions, criteria=NoulCriteria(true=true, false=false))
 
 
-def build_questions(routes: Sequence[ToolRoute] = ROUTES) -> dict[str, Noul]:
+def build_questions(
+    routes: Sequence[ToolRoute] = ROUTES,
+    projects: Sequence[ProjectRoute] = PROJECTS,
+) -> dict[str, Noul]:
     questions: dict[str, Noul] = {}
     for guard in GUARDS:
         questions[guard.name] = _noul(guard.instructions, guard.true, guard.false)
     for route in routes:
         questions[route.name] = _noul(route.instructions, route.true, route.false)
+    for project in projects:
+        questions[project.id] = _noul(project.instructions, project.true, project.false)
     return questions
+
+
+def rank_projects(
+    nouls: Mapping[str, float],
+    projects: Sequence[ProjectRoute] = PROJECTS,
+) -> tuple[ProjectScore, ...]:
+    scored = tuple(ProjectScore(project.id, float(nouls.get(project.id, 0.0))) for project in projects)
+    return tuple(sorted(scored, key=lambda item: item.probability, reverse=True))
+
+
+def matched_project(
+    ranked: Sequence[ProjectScore],
+    threshold: float,
+    blocked: bool,
+) -> ProjectScore | None:
+    if blocked or not ranked:
+        return None
+    top = ranked[0]
+    if top.probability > threshold:
+        return top
+    return None
 
 
 def exposed_names(nouls: Mapping[str, float], routes: Sequence[ToolRoute] = ROUTES) -> tuple[str, ...]:
@@ -173,11 +245,16 @@ def _read_nouls(response: object, names: Sequence[str]) -> dict[str, float]:
     return nouls
 
 
-async def decide(client: JevClient | None, messages: object, routes: Sequence[ToolRoute] = ROUTES) -> Decision:
-    """Ask every guard and route question once. Disabled, timeout, and errors fail open."""
+async def decide(
+    client: JevClient | None,
+    messages: object,
+    routes: Sequence[ToolRoute] = ROUTES,
+    projects: Sequence[ProjectRoute] = PROJECTS,
+) -> Decision:
+    """Ask every guard, route, and project question once. Disabled, timeout, and errors fail open."""
     if not jev_enabled() or client is None:
         return Decision.fail_open()
-    questions = build_questions(routes)
+    questions = build_questions(routes, projects)
     state = conversation_state(messages)
     started = time.perf_counter()
     try:
@@ -200,6 +277,16 @@ async def decide(client: JevClient | None, messages: object, routes: Sequence[To
     blocked = guard_blocks(nouls, jev_guard_threshold())
     tools = () if blocked else exposed_names(nouls, routes)
     outcome = "block" if blocked else "pass"
+    ranked = rank_projects(nouls, projects)
+    match = matched_project(ranked, project_match_threshold(), blocked)
     pairs = " ".join(f"{name}={nouls[name]:.4f}" for name in questions)
     logger.info("decision outcome=%s latency_ms=%s %s", outcome, latency_ms, pairs)
-    return Decision(outcome=outcome, nouls=nouls, tools=tools, latency_ms=latency_ms, answered=True)
+    return Decision(
+        outcome=outcome,
+        nouls=nouls,
+        tools=tools,
+        latency_ms=latency_ms,
+        answered=True,
+        projects=ranked,
+        match=match,
+    )

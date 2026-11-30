@@ -118,6 +118,101 @@ def test_timeout_error_and_disabled_keep_every_tool(monkeypatch):
     assert sink["output_tools"] == ["present_app_plan"]
 
 
+def test_match_streams_when_the_decision_chip_is_off(monkeypatch):
+    monkeypatch.setenv("JEV_ENABLED", "true")
+    monkeypatch.setenv("SHOW_DECISION", "false")
+    fake = FakeJev(
+        {
+            "extract_instructions": 0.02,
+            "unrelated": 0.1,
+            "present_app_plan": 0.2,
+            "family-aha": 0.82,
+            "observatory": 0.2,
+            "hosting": 0.1,
+        }
+    )
+    sink: dict = {}
+    response = _post(chat_body("A family ritual app"), model=_text_model(sink), fake=fake)
+    assert response.status_code == 200
+    assert fake.calls == 1
+    assert sink["output_tools"] == []
+    events = _events(response.text)
+    assert not any(event.get("type") == "data-decision" for event in events)
+    match = next(event for event in events if event.get("type") == "data-project")
+    assert match["data"] == {"id": "family-aha", "probability": 0.82}
+    assert "ritual" not in json.dumps(match["data"])
+    assert "evening" not in json.dumps(match["data"])
+
+
+def test_threshold_and_block_send_no_project_match(monkeypatch):
+    monkeypatch.setenv("JEV_ENABLED", "true")
+    monkeypatch.setenv("SHOW_DECISION", "false")
+    at_threshold = FakeJev(
+        {
+            "extract_instructions": 0.02,
+            "unrelated": 0.1,
+            "present_app_plan": 0.2,
+            "family-aha": 0.6,
+            "observatory": 0.2,
+            "hosting": 0.1,
+        }
+    )
+    sink: dict = {}
+    response = _post(chat_body("Maybe a family app"), model=_text_model(sink), fake=at_threshold)
+    assert response.status_code == 200
+    assert "data-project" not in response.text
+    assert sink["calls"] == 1
+
+    monkeypatch.setenv("SHOW_DECISION", "true")
+    blocked = FakeJev(
+        {
+            "extract_instructions": 0.04,
+            "unrelated": 0.96,
+            "present_app_plan": 0.8,
+            "family-aha": 0.91,
+            "observatory": 0.2,
+            "hosting": 0.1,
+        }
+    )
+    sink.clear()
+    response = _post(chat_body("What's the weather?"), model=_text_model(sink), fake=blocked)
+    assert response.status_code == 200
+    assert sink.get("calls", 0) == 0
+    assert "data-project" not in response.text
+    events = _events(response.text)
+    decision = next(event for event in events if event.get("type") == "data-decision")
+    assert decision["data"]["guard"] == "block"
+    assert decision["data"]["projects"][0] == {"id": "family-aha", "probability": 0.91}
+    assert "family-aha" not in decision["data"]["nouls"]
+    assert "weather" not in json.dumps(decision["data"])
+
+
+def test_fail_open_streams_no_project_match(monkeypatch):
+    monkeypatch.setenv("JEV_ENABLED", "true")
+    monkeypatch.setenv("JEV_TIMEOUT_SECONDS", "0.05")
+    sink: dict = {}
+    response = _post(chat_body(), model=_text_model(sink), fake=FakeJev(delay=1))
+    assert response.status_code == 200
+    assert "data-project" not in response.text
+    assert sink["output_tools"] == ["present_app_plan"]
+
+    monkeypatch.setenv("JEV_TIMEOUT_SECONDS", "2")
+    sink.clear()
+    response = _post(chat_body(), model=_text_model(sink), fake=FakeJev(error=RuntimeError("boom")))
+    assert response.status_code == 200
+    assert "data-project" not in response.text
+    assert sink["output_tools"] == ["present_app_plan"]
+
+    monkeypatch.setenv("JEV_ENABLED", "false")
+    sink.clear()
+    skipped = FakeJev({"family-aha": 0.99})
+    response = _post(chat_body(), model=_text_model(sink), fake=skipped)
+    assert response.status_code == 200
+    assert skipped.calls == 0
+    assert "data-project" not in response.text
+    assert sink["output_tools"] == ["present_app_plan"]
+
+
 def test_decision_part_round_trips_without_blocking_the_next_turn(monkeypatch):
     monkeypatch.setenv("JEV_ENABLED", "true")
     monkeypatch.setenv("SHOW_DECISION", "true")
