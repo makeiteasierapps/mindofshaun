@@ -1,6 +1,6 @@
 import pytest
 from pydantic import ValidationError
-from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, UserPromptPart
+from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, ToolCallPart, UserPromptPart
 from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.models.test import TestModel
 
@@ -24,10 +24,13 @@ def sample_plan(**overrides) -> dict:
 
 def test_off_topic_redirect_does_not_call_the_plan_tool():
     seen: dict[str, object] = {}
+    calls: list[int] = []
 
     def respond(messages, info):
+        calls.append(1)
         seen["instructions"] = info.instructions
-        seen["tools"] = [tool.name for tool in info.function_tools]
+        seen["output_tools"] = [tool.name for tool in info.output_tools]
+        seen["function_tools"] = [tool.name for tool in info.function_tools]
         return ModelResponse(
             parts=[
                 TextPart(
@@ -45,7 +48,9 @@ def test_off_topic_redirect_does_not_call_the_plan_tool():
     assert "redirect" in instructions.lower()
     assert "Family AHA" in instructions
     assert "PLACEHOLDER, Shaun will refine" in instructions
-    assert "present_app_plan" in seen["tools"]
+    assert "present_app_plan" in seen["output_tools"]
+    assert "present_app_plan" not in seen["function_tools"]
+    assert calls == [1]
     assert "work" in result.output
     tool_names = [
         getattr(part, "tool_name", None)
@@ -70,8 +75,26 @@ def test_app_plan_schema_and_tool_result():
     model = TestModel(call_tools=[])
     with agent.override(model=model):
         agent.run_sync("Sketch a plan for a family ritual app.")
-    names = [tool.name for tool in model.last_model_request_parameters.function_tools]
-    assert "present_app_plan" in names
+    parameters = model.last_model_request_parameters
+    output_names = [tool.name for tool in parameters.output_tools]
+    function_names = [tool.name for tool in parameters.function_tools]
+    assert "present_app_plan" in output_names
+    assert "present_app_plan" not in function_names
+
+
+def test_plan_tool_ends_the_run_in_one_request():
+    calls: list[int] = []
+
+    def respond(messages, info):
+        calls.append(1)
+        return ModelResponse(parts=[ToolCallPart("present_app_plan", sample_plan())])
+
+    with agent.override(model=FunctionModel(respond)):
+        result = agent.run_sync("Sketch a plan for a family ritual app.")
+
+    assert calls == [1]
+    assert result.output == "shown"
+    assert result.usage.requests == 1
 
 
 def test_history_keeps_the_last_twelve_messages():

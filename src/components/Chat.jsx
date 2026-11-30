@@ -287,6 +287,7 @@ function PlanCard({ part }) {
                     <BulletList items={risks} />
                 </PlanSection>
                 <PlanSection title="Next step">{plan.next_step}</PlanSection>
+                <p className="m-0 max-w-none text-[15px]">Book a call to pin this down.</p>
             </CardContent>
             <CardFooter className="flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={copyPlan}>

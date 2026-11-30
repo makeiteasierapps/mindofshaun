@@ -7,7 +7,7 @@ from pathlib import Path
 os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 
 from pydantic import BaseModel, Field
-from pydantic_ai import Agent, ModelMessage, UsageLimits
+from pydantic_ai import Agent, ModelMessage, ToolOutput, UsageLimits
 from pydantic_ai.capabilities import Caching, ProcessHistory
 from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.settings import ModelSettings
@@ -34,8 +34,7 @@ Never ask for an email address or a phone number. For availability, use the book
 
 When a visitor wants a plan for an app:
 - Ask at most two clarifying questions.
-- Then call present_app_plan with a complete plan grounded in what they told you. Do not invent Shaun's prices, dates, or clients inside the plan.
-- The tool returns "shown". After that, add one sentence inviting them to book a call. Do not add a second sentence.
+- Then call present_app_plan with a complete plan grounded in what they told you. Do not invent Shaun's prices, dates, or clients inside the plan. Do not add a sentence in that reply.
 """.strip()
 
 
@@ -108,16 +107,20 @@ async def keep_last_messages(messages: list[ModelMessage]) -> list[ModelMessage]
 USAGE_LIMITS = UsageLimits(request_limit=3, output_tokens_limit=1200)
 MODEL_SETTINGS = ModelSettings(max_tokens=600)
 
+
+def present_app_plan(plan: AppPlan) -> str:
+    """Show a scoped app plan after at most two clarifying questions."""
+    return "shown"
+
+
 agent = Agent(
     resolve_model(),
     name="shaun",
     instructions=load_instructions(),
+    output_type=[
+        str,
+        ToolOutput(present_app_plan, name="present_app_plan"),
+    ],
     capabilities=[Caching(), ProcessHistory(keep_last_messages)],
     model_settings=MODEL_SETTINGS,
 )
-
-
-@agent.tool_plain
-def present_app_plan(plan: AppPlan) -> str:
-    """Show a scoped app plan after at most two clarifying questions."""
-    return "shown"

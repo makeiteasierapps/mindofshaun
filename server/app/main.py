@@ -25,10 +25,12 @@ def log_complete(result: object) -> None:
     response = getattr(result, "response", None)
     model_name = getattr(response, "model_name", None)
     logger.info(
-        "chat complete model=%s input_tokens=%s output_tokens=%s requests=%s",
+        "chat complete model=%s input_tokens=%s output_tokens=%s cache_read_tokens=%s cache_write_tokens=%s requests=%s",
         model_name,
         getattr(usage, "input_tokens", None),
         getattr(usage, "output_tokens", None),
+        getattr(usage, "cache_read_tokens", None),
+        getattr(usage, "cache_write_tokens", None),
         getattr(usage, "requests", None),
     )
 
