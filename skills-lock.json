@@ -26,13 +26,15 @@
       "computedHash": "b0d8cf8ac6b744f9e8feb3aa0f5c8e2c621952974cd114bea4dbd009c57b2cf3"
     },
     "dark-tech": {
-      "source": "/tmp/design-taste",
-      "sourceType": "local",
+      "source": "madebymustafa/design-taste",
+      "sourceType": "github",
+      "skillPath": "skills/dark-tech/SKILL.md",
       "computedHash": "bf01a439537551e18268495f5c97609480d8d32f887aec6a3e5594dfd1c62148"
     },
     "design-taste": {
-      "source": "/tmp/design-taste",
-      "sourceType": "local",
+      "source": "madebymustafa/design-taste",
+      "sourceType": "github",
+      "skillPath": "skills/design-taste/SKILL.md",
       "computedHash": "ecb63f30514a97991f9b12d0cdccb13985a61d9f8d43c6271a08adc9abf05dc1"
     },
     "emil-design-eng": {
@@ -72,23 +74,27 @@
       "computedHash": "680119734e8f004518a3b6a4c81bfaf3ccaa59aaad96463d099f9e089135cb69"
     },
     "taste-accessibility": {
-      "source": "/tmp/design-taste",
-      "sourceType": "local",
+      "source": "madebymustafa/design-taste",
+      "sourceType": "github",
+      "skillPath": "skills/taste-accessibility/SKILL.md",
       "computedHash": "30e5e74f416ea2165daf227a429625a6c04b503e9abfe3dccd4a1c3ff976d213"
     },
     "taste-landing-page": {
-      "source": "/tmp/design-taste",
-      "sourceType": "local",
+      "source": "madebymustafa/design-taste",
+      "sourceType": "github",
+      "skillPath": "skills/taste-landing-page/SKILL.md",
       "computedHash": "abf65844f47655fa5bff6ac57beaaa45d5793c00d572d2194b9dfa729560e3f9"
     },
     "taste-motion": {
-      "source": "/tmp/design-taste",
-      "sourceType": "local",
+      "source": "madebymustafa/design-taste",
+      "sourceType": "github",
+      "skillPath": "skills/taste-motion/SKILL.md",
       "computedHash": "14fecbcaaf34d7b554f00c50b81013d62289390bba722b26fbf990bf343881a0"
     },
     "taste-typography": {
-      "source": "/tmp/design-taste",
-      "sourceType": "local",
+      "source": "madebymustafa/design-taste",
+      "sourceType": "github",
+      "skillPath": "skills/taste-typography/SKILL.md",
       "computedHash": "522fdd4da35d222d9d9ef2dede828cfe946ed04866a304a49ed1e86980687be5"
     },
     "vercel-react-best-practices": {
