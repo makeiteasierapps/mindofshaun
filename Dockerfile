@@ -8,7 +8,7 @@ COPY . .
 RUN npm run build
 
 # --- API and built site, one process on port 8000 ---
-FROM python:3.12-slim AS runtime
+FROM python:3.12-slim AS platform
 
 COPY --from=ghcr.io/astral-sh/uv:0.12.5 /uv /uvx /bin/
 

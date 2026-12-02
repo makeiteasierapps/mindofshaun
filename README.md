@@ -6,9 +6,9 @@ This project is containerized with Docker and supports automatic failover to a c
 
 - **Primary Hosting**: Home server with Cloudflare Tunnel
 - **Failover Hosting**: AWS t3.micro VPS
-- **Container Registry**: AWS ECR (Elastic Container Registry)
+- **Container Registry**: GHCR (`ghcr.io/makeiteasierapps/mindofshaun`)
 - **Container Runtime**: Docker + Docker Compose
-- **CI/CD**: GitHub Actions for automated builds and deployments
+- **CI/CD**: GitHub Actions on `main` builds the Dockerfile `platform` target and updates that app's gitops image line
 - **Failover System**: Automatic detection and recovery
 
 ## Development
@@ -50,20 +50,9 @@ docker-compose up -d
 
 ## Deployment
 
-The application is automatically built and deployed through GitHub Actions when changes are pushed to the main branch.
+A push to `main` builds the Dockerfile `platform` target and publishes `ghcr.io/makeiteasierapps/mindofshaun:<full commit sha>`. The production job reads `GITOPS_TOKEN` from the `production` environment and replaces only this app's image line in `gitops/apps/mindofshaun/deployment.yaml`. Pull requests do not build or update gitops. Pushes to other branches, including `ai-first`, do not run the workflow.
 
-### Manual Deployment
-
-```bash
-# Login to ECR
-aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin <your-aws-account-id>.dkr.ecr.us-east-1.amazonaws.com
-
-# Pull the latest image
-docker pull <your-aws-account-id>.dkr.ecr.us-east-1.amazonaws.com/mindofshaun:latest
-
-# Start the container
-docker-compose up -d
-```
+That image-line update needs the manifest Observatory Deploy creates. Until `apps/mindofshaun/deployment.yaml` exists, the job fails opening the file.
 
 ## Failover System
 
