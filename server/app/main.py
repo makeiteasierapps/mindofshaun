@@ -40,6 +40,19 @@ logger = logging.getLogger("app.chat")
 logger.setLevel(logging.INFO)
 logging.getLogger("uvicorn.access").disabled = True
 
+
+def _wire_logs() -> None:
+    """Send decision and chat lines through uvicorn's handler so they show in the server log."""
+    parent = logging.getLogger("uvicorn.error")
+    for name in ("app.chat", "app.decision"):
+        log = logging.getLogger(name)
+        log.setLevel(logging.INFO)
+        log.parent = parent
+        log.propagate = True
+
+
+_wire_logs()
+
 MAX_BODY_BYTES = 65_536
 
 

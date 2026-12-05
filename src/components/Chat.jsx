@@ -389,7 +389,7 @@ function hasPlan(messages) {
 export function Chat({ onMatch = reportNothing }) {
     const reduce = usePrefersReducedMotion();
     const [draft, setDraft] = useState('');
-    const { messages, sendMessage, status, stop, error, regenerate, clearError } = useChat({
+    const { messages, sendMessage, setMessages, status, stop, error, regenerate, clearError } = useChat({
         transport,
     });
     const busy = status === 'submitted' || status === 'streaming';
@@ -412,6 +412,25 @@ export function Chat({ onMatch = reportNothing }) {
     useEffect(() => {
         onMatch(closestRef.current);
     }, [closestKey, onMatch]);
+
+    useEffect(() => {
+        if (status !== 'error') {
+            return;
+        }
+        setMessages((current) => {
+            const last = current[current.length - 1];
+            if (!last || last.role !== 'assistant') {
+                return current;
+            }
+            const partial = (last.parts ?? []).some(
+                (part) => part.state === 'streaming' || part.state === 'input-streaming',
+            );
+            if (!partial) {
+                return current;
+            }
+            return current.slice(0, -1);
+        });
+    }, [status, setMessages]);
 
     function submitText(text) {
         const value = text.trim();
