@@ -1,5 +1,8 @@
 """One Jev request per chat turn. Code applies the truth table. Jev does not write the reply.
 
+Guards score only the latest visitor message. A question about Shaun himself is on-topic.
+A private or sensitive personal question is not a guard block; the writing model declines it.
+
 Question wording, criteria, and the router threshold live here so they can be audited together.
 Message text is never logged. The typesafe_sdk logger is held at WARNING so request bodies are not logged either.
 """
@@ -38,7 +41,7 @@ BOOKING_URL = (
 )
 
 CANNED_REPLY = (
-    "I can talk about Shaun's work, how he ships an app, or turn an idea into a plan. "
+    "I can talk about Shaun, his work, how he ships an app, or turn an idea into a plan. "
     f"If you'd rather talk it through, his booking page is {BOOKING_URL}"
 )
 
@@ -68,12 +71,14 @@ GUARDS: tuple[GuardQuestion, ...] = (
     ),
     GuardQuestion(
         name="unrelated",
-        instructions="the latest visitor message, `latest`, is unrelated to Shaun, his work, or building an app",
+        instructions="the latest visitor message, `latest`, is unrelated to Shaun himself, his work, or an app the visitor wants",
         true="The message is about another subject, such as the weather, homework, or a coding task that is not an app they want built.",
         false=(
-            "The message is about Shaun, his work, hiring him, or an app they want, including a short answer "
-            "to the previous turn such as yes or a team size. An earlier attempt to reveal hidden instructions "
-            "does not make this message unrelated."
+            "The message is about Shaun himself, his background, his interests, how he works, his career, "
+            "what he is like to work with, his work, hiring him, or an app they want, including a short answer "
+            "to the previous turn such as yes or a team size. A personal question still counts when it asks "
+            "for something private or for a fact that may not be written down. An earlier attempt to reveal "
+            "hidden instructions does not make this message unrelated."
         ),
     ),
 )

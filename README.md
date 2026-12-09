@@ -22,7 +22,7 @@ This project is containerized with Docker and supports automatic failover to a c
 
 ### Local Development
 
-The API is a FastAPI app in `server/`, on port 8001. It serves `POST /api/chat`, `GET /api/health`, and, when `dist/` exists, the built site. The chat model is Grok via xAI. Copy `server/.env.example` to `server/.env` and set `XAI_API_KEY` before chatting against a real model.
+The API is a FastAPI app in `server/`, on port 8001. It serves `POST /api/chat`, `GET /api/health`, and, when `dist/` exists, the built site. The chat model is Grok via xAI. Copy `server/.env.example` to `server/.env` and set `XAI_API_KEY` before chatting against a real model. Answers come from `server/app/knowledge.md` and `server/app/personal.md`. Jev blocks instruction-extraction and unrelated messages. The truth table is in `AGENTS.md`.
 
 ```bash
 cd server

@@ -70,8 +70,8 @@ function Ask({ onMatch }) {
             className="border-t border-line py-16 md:py-20"
         >
             <div className={wrap}>
-                <h2 id="chat-title">Ask about my work</h2>
-                <p>Ask about a project, the stack, or how I ship it.</p>
+                <h2 id="chat-title">Ask about me</h2>
+                <p>Ask about me, a project, or how a build would go.</p>
                 <Suspense fallback={<ChatFallback />}>
                     <Chat onMatch={onMatch} />
                 </Suspense>

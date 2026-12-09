@@ -1,10 +1,21 @@
+import re
+
 import pytest
 from pydantic import ValidationError
 from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, ToolCallPart, UserPromptPart
 from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.models.test import TestModel
 
-from app.agent import HISTORY_MESSAGES, AppPlan, agent, build_model, present_app_plan
+from app.agent import (
+    HISTORY_MESSAGES,
+    PERSONAL_PATH,
+    AppPlan,
+    agent,
+    build_model,
+    load_instructions,
+    present_app_plan,
+    visible_personal,
+)
 
 
 def sample_plan(**overrides) -> dict:
@@ -48,8 +59,9 @@ def test_off_topic_redirect_does_not_call_the_plan_tool():
 
     instructions = seen["instructions"]
     assert isinstance(instructions, str)
-    assert "Only discuss Shaun's work" in instructions
+    assert "Answer questions about Shaun himself" in instructions
     assert "redirect" in instructions.lower()
+    assert "Do not answer the off-topic question" in instructions
     assert "Family AHA" in instructions
     assert "PLACEHOLDER, Shaun will refine" in instructions
     assert "present_app_plan" in seen["output_tools"]
@@ -117,3 +129,75 @@ def test_history_keeps_the_last_twelve_messages():
         agent.run_sync("latest", message_history=history)
 
     assert seen["count"] == HISTORY_MESSAGES
+
+
+def test_instructions_include_personal_rules_and_no_template_text():
+    seen: dict[str, object] = {}
+
+    def respond(messages, info):
+        seen["instructions"] = info.instructions
+        return ModelResponse(parts=[TextPart(content="I don't know that. The booking page is the place to ask.")])
+
+    with agent.override(model=FunctionModel(respond)):
+        result = agent.run_sync("What's your favorite trail?")
+
+    instructions = load_instructions()
+    assert seen["instructions"] == instructions
+    assert "I live in Salt Lake City" in instructions
+    assert "you don't know" in instructions
+    assert "that's one for a call with Shaun" in instructions
+    assert "home address" in instructions
+    assert "family or relationship details" in instructions
+    assert "finances" in instructions
+    assert "health" in instructions
+    assert "Do not say whether that information exists" in instructions
+    assert "TODO" not in instructions
+    assert "TEMPLATE:" not in instructions
+    assert "I don't know" in result.output
+
+
+def test_visible_personal_keeps_prose_and_drops_todos_and_empty_headings():
+    text = """
+<!-- comment -->
+# Background
+
+TODO: not a fact
+
+A real line.
+
+# Empty
+
+TODO: also empty
+"""
+    assert visible_personal(text) == "# Background\n\nA real line."
+
+
+_PERSONAL_SECTIONS = (
+    "Background",
+    "Interests",
+    "How I work",
+    "Career story",
+    "What I'm like to work with",
+    "Things I don't share here",
+)
+
+
+def test_personal_template_has_placeholders_and_no_biography():
+    text = PERSONAL_PATH.read_text(encoding="utf-8")
+    assert text.startswith(
+        "<!-- TEMPLATE: personal knowledge. Shaun writes this himself and approves it. "
+        "TODO lines are not facts and must not be quoted or paraphrased by the agent. -->"
+    )
+    bodies = re.split(r"(?m)^# .+$", text)[1:]
+    assert len(bodies) == len(_PERSONAL_SECTIONS)
+    for title, body in zip(_PERSONAL_SECTIONS, bodies, strict=True):
+        assert f"# {title}\n" in text
+        assert "TODO:" in body
+        visible = re.sub(r"<!--.*?-->", "", body, flags=re.DOTALL)
+        for line in visible.splitlines():
+            if not line.strip():
+                continue
+            assert re.match(r"^\s*TODO\b", line), line
+    without_comments = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+    assert "snowboard" not in without_comments
+    assert "Salt Lake" not in without_comments

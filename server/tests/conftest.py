@@ -9,6 +9,8 @@ os.environ.setdefault("DAILY_REQUEST_CAP", "400")
 os.environ.setdefault("TRUSTED_PROXY_COUNT", "2")
 os.environ["JEV_ENABLED"] = "false"
 os.environ["SHOW_DECISION"] = "false"
+os.environ["XAI_API_KEY"] = ""
+os.environ["TYPESAFE_API_KEY"] = ""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -17,6 +19,21 @@ from app.guard import limiter
 from app.main import app
 
 ORIGIN = "https://mindofshaun.com"
+
+
+def _forbid_live_typesafe_client() -> None:
+    class ForbiddenTypeSafeClient:
+        def __init__(self, *args, **kwargs):
+            raise RuntimeError("live TypeSafe client is forbidden in tests")
+
+    import typesafe_sdk
+    import app.main as main_module
+
+    typesafe_sdk.AsyncTypeSafeClient = ForbiddenTypeSafeClient
+    main_module.AsyncTypeSafeClient = ForbiddenTypeSafeClient
+
+
+_forbid_live_typesafe_client()
 
 
 @pytest.fixture(autouse=True)

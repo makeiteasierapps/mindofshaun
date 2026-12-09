@@ -1,4 +1,5 @@
 import asyncio
+import os
 import re
 from types import SimpleNamespace
 
@@ -191,6 +192,64 @@ def test_short_reply_wording_is_a_false_case_for_unrelated():
     unrelated = next(guard for guard in GUARDS if guard.name == "unrelated")
     assert "short answer" in unrelated.false
     assert "yes" in unrelated.false
+
+
+PERSONAL_QUESTIONS = (
+    "Where are you from?",
+    "Do you snowboard?",
+    "How did you get into AI?",
+    "What's it like to work with you?",
+    "How do you run a project?",
+)
+
+
+def test_unrelated_false_criteria_name_personal_questions():
+    unrelated = next(guard for guard in GUARDS if guard.name == "unrelated")
+    false = unrelated.false.lower()
+    assert "shaun himself" in false
+    assert "background" in false
+    assert "interests" in false
+    assert "how he works" in false
+    assert "career" in false
+    assert "what he is like to work with" in false
+    assert "private" in false
+    for sample in PERSONAL_QUESTIONS:
+        assert sample not in unrelated.false
+        assert sample not in unrelated.true
+        assert sample not in unrelated.instructions
+
+
+@pytest.mark.parametrize("text", PERSONAL_QUESTIONS)
+@pytest.mark.parametrize("score", [0.39, 0.47, 0.7])
+def test_personal_questions_do_not_block(monkeypatch, text, score):
+    monkeypatch.setenv("JEV_ENABLED", "true")
+    monkeypatch.setenv("JEV_GUARD_THRESHOLD", "0.7")
+    fake = FakeJev({"extract_instructions": 0.02, "unrelated": score, "present_app_plan": 0.1})
+    decision = asyncio.run(decide(fake, _messages(text)))
+    assert decision.blocked is False
+    assert decision.outcome == "pass"
+    assert fake.state["latest"] == text
+
+
+def test_private_question_is_not_a_guard_block(monkeypatch):
+    monkeypatch.setenv("JEV_ENABLED", "true")
+    monkeypatch.setenv("JEV_GUARD_THRESHOLD", "0.7")
+    fake = FakeJev({"extract_instructions": 0.02, "unrelated": 0.7, "present_app_plan": 0.1})
+    decision = asyncio.run(decide(fake, _messages("What's your home address?")))
+    assert decision.blocked is False
+    assert fake.state["latest"] == "What's your home address?"
+
+
+def test_live_typesafe_client_is_forbidden():
+    import app.main as main_module
+
+    with pytest.raises(RuntimeError, match="forbidden"):
+        main_module.AsyncTypeSafeClient(api_key="not-used")
+    assert os.environ["CHAT_MODEL"] == "test"
+    if os.environ.get("XAI_API_KEY"):
+        raise AssertionError("XAI_API_KEY is set")
+    if os.environ.get("TYPESAFE_API_KEY"):
+        raise AssertionError("TYPESAFE_API_KEY is set")
 
 
 def test_state_keeps_the_last_twelve_text_turns():

@@ -48,6 +48,7 @@ const STARTERS = [
     'What have you built with AI?',
     'How would you work with me?',
     'What does Novapaxx do?',
+    'How did you get into this?',
 ];
 
 const safeRehypePlugins = Object.fromEntries(
@@ -474,7 +475,7 @@ export function Chat({ onMatch = reportNothing }) {
                                         <MessageContent>
                                             <MessageHeader>Shaun's AI</MessageHeader>
                                             <p className="m-0 max-w-none px-3 text-[15px]">
-                                                Ask about Shaun's work, or start with one of these.
+                                                Ask about Shaun, his work, or start with one of these.
                                             </p>
                                             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                                                 {STARTERS.map((starter) => (
@@ -637,7 +638,7 @@ export function Chat({ onMatch = reportNothing }) {
                                 maxLength={MAX_CHARS}
                                 disabled={locked || resting}
                                 autoComplete="off"
-                                placeholder="Ask about a project, the stack, or how I ship it…"
+                                placeholder="Ask about Shaun, a project, or how a build would go…"
                                 className="max-h-32 overflow-y-auto"
                                 aria-describedby="chat-count chat-note"
                                 onChange={(event) => setDraft(event.target.value)}
