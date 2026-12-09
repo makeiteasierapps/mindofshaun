@@ -9,7 +9,7 @@ _SERVER_DIR = Path(__file__).resolve().parents[1]
 load_dotenv(_SERVER_DIR / ".env", override=False)
 
 # Single default. Every other model name comes from the environment.
-DEFAULT_CHAT_MODEL = "anthropic:claude-haiku-4-5"
+DEFAULT_CHAT_MODEL = "xai:grok-4.7"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 

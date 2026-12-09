@@ -4,7 +4,7 @@ from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, ToolCall
 from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.models.test import TestModel
 
-from app.agent import HISTORY_MESSAGES, AppPlan, agent, present_app_plan
+from app.agent import HISTORY_MESSAGES, AppPlan, agent, build_model, present_app_plan
 
 
 def sample_plan(**overrides) -> dict:
@@ -20,6 +20,10 @@ def sample_plan(**overrides) -> dict:
     }
     data.update(overrides)
     return data
+
+
+def test_build_model_returns_xai_spec_unchanged():
+    assert build_model("xai:grok-4.7") == "xai:grok-4.7"
 
 
 def test_off_topic_redirect_does_not_call_the_plan_tool():

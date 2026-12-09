@@ -37,6 +37,6 @@ Add a project by appending one `ProjectRoute` to `PROJECTS` in that same file, a
 
 Tune the router by editing `ROUTER_HIDE_AT` next to the questions. Tune the guard with `JEV_GUARD_THRESHOLD`. Tune the project match with `PROJECT_MATCH_THRESHOLD`. Do not fit these numbers to a handful of chats.
 
-Tests use a fake Jev client and `FunctionModel`. They must not call the live Jev or Anthropic APIs.
+Tests use a fake Jev client and `FunctionModel`. They must not call the live Jev or xAI APIs.
 
 Privacy copy on the chat field is unchanged: "Answers come from what Shaun's shared. Don't paste private info." The site does not tell visitors that nothing is logged. The agent module docstring says nothing here is logged, which matches our logs and not a send to TypeSafe. TypeSafe does not train on inputs or outputs, does not publish a fixed retention period, and keeps data as long as reasonably necessary. Zero data retention is available on request and deletes content once the response returns; one request cannot be deleted on its own. Proposed field note, not applied: "Answers come from what Shaun's shared. Your message is sent to the model that writes the reply and, when this check is on, to TypeSafe to score it. Don't paste private info."

@@ -69,26 +69,7 @@ def load_instructions() -> str:
 
 
 def build_model(spec: str):
-    """Return a model string, or a LiteLLM model when the prefix asks for one.
-
-    Other providers read their own environment variables. LiteLLM's inferred
-    provider does not read LITELLM_BASE_URL or LITELLM_API_KEY, so those are
-    applied here.
-    """
-    if spec.startswith("litellm:"):
-        import os
-
-        from pydantic_ai.models.openai import OpenAIChatModel
-        from pydantic_ai.providers.litellm import LiteLLMProvider
-
-        name = spec.split(":", 1)[1]
-        return OpenAIChatModel(
-            name,
-            provider=LiteLLMProvider(
-                api_base=os.environ["LITELLM_BASE_URL"],
-                api_key=os.environ["LITELLM_API_KEY"],
-            ),
-        )
+    """Return the model string. xAI reads XAI_API_KEY from the environment."""
     return spec
 
 
