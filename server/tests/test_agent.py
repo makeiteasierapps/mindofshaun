@@ -63,7 +63,14 @@ def test_off_topic_redirect_does_not_call_the_plan_tool():
     assert "redirect" in instructions.lower()
     assert "Do not answer the off-topic question" in instructions
     assert "Family AHA" in instructions
-    assert "PLACEHOLDER, Shaun will refine" in instructions
+    assert "Architecture & Scope Sprint" in instructions
+    assert "Focused Build (Prototype / V1)" in instructions
+    assert "Full MVP" in instructions
+    assert "Managed Hosting & Support" in instructions
+    assert "$4,500" in instructions
+    assert "$500/mo" in instructions
+    assert "$12,000" in instructions
+    assert "Scope and timeline are confirmed in the Architecture & Scope Sprint." in instructions
     assert "present_app_plan" in seen["output_tools"]
     assert "present_app_plan" not in seen["function_tools"]
     assert calls == [1]

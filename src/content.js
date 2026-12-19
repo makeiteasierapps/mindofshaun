@@ -64,6 +64,33 @@ export const projects = [
     },
 ];
 
+export const offers = [
+    {
+        name: 'Architecture & Scope Sprint',
+        price: '$500 (flat)',
+        description:
+            'A 60-minute call plus a written technical plan, milestones, and a fixed build quote. Credited toward the build if we move forward.',
+    },
+    {
+        name: 'Focused Build (Prototype / V1)',
+        price: '$4,500 (3 weeks)',
+        description:
+            'One scoped, working AI app or workflow deployed live, with clean code and handoff.',
+    },
+    {
+        name: 'Full MVP',
+        price: 'Starting at $12,000',
+        description:
+            'Larger multi-feature products, scoped after the architecture sprint.',
+    },
+    {
+        name: 'Managed Hosting & Support',
+        price: 'Starting at $500/mo',
+        description:
+            'Ongoing hosting, monitoring, backups, updates, and light fixes so you never have to manage infrastructure.',
+    },
+];
+
 export const steps = [
     {
         n: '01',

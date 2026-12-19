@@ -2,7 +2,7 @@
 
 I'm Shaun Offenbacher. I live in Salt Lake City, and I snowboard whenever there's snow.
 
-Novapaxx is my company in Utah. I build AI-powered apps for founders and small teams, and the systems that run them. I want them to actually ship.
+Novapaxx is my company in Utah. I build full-stack AI web apps and custom internal tools for small businesses and founders. Frontend, backend, AI workflows, auth, database, and live hosting, built end to end by one senior engineer. I want them to actually ship.
 
 Public email: shaun@novapaxx.com
 
@@ -12,13 +12,13 @@ Public email: shaun@novapaxx.com
 
 # What I take on
 
-AI-powered apps for founders and small teams who want an AI product built and shipped. We name who it's for, what it has to do, and what is out of the engagement. I design it and ship it to a real deployment. The AI is part of the product. It stays hosted and watched on a platform I built. You hear about it when a situation needs a person.
+Full-stack AI web apps and custom internal tools for small businesses and founders. Frontend, backend, AI workflows, auth, database, and live hosting, built end to end by one senior engineer. We name who it's for, what it has to do, and what is out of the engagement. I design it and ship it live. It stays hosted and watched on a platform I built. You hear about it when a situation needs a person.
 
 # Process
 
-1. Scope. We name who it's for, what it has to do, and what is out of the engagement.
-2. Build. I design it and ship it to a real deployment. The AI is part of the product.
-3. Run. It stays hosted and watched. You hear about it when a situation needs a person.
+1. Scope. Architecture & Scope Sprint: we name who it's for, what it has to do, and what stays out. Scope and timeline are confirmed there.
+2. Build. I design it and ship it live, with the AI in the product.
+3. Run. Managed hosting and support: it stays hosted, monitored, and updated. You hear about it when a situation needs a person.
 
 # Projects
 
@@ -61,14 +61,14 @@ Stack: Flux, Kubernetes, GitOps, GHCR.
 
 Technologies in the work above, not a separate resume: React, Tailwind, shadcn/ui, FastAPI, MongoDB, Ory Kratos, Stripe, Claude (Opus, Sonnet, Haiku), OpenAI, Flux, Flux 2 Pro, Tavily, TypeSafe, TypeSafe Jev, Kubernetes, GitOps, GHCR, Discord.
 
-# PLACEHOLDER, Shaun will refine
+# Services and pricing
 
-- Scoping session: $500 flat, credited toward the build.
-- AI feature sprint: from $4,000 (~2 weeks).
-- AI MVP build: $12,000-25,000 (~4-8 weeks).
-- Run & maintain: from $750/month.
+- Architecture & Scope Sprint — $500 (flat): A 60-minute call plus a written technical plan, milestones, and a fixed build quote. Credited toward the build if we move forward.
+- Focused Build (Prototype / V1) — $4,500 (3 weeks): One scoped, working AI app or workflow deployed live, with clean code and handoff.
+- Full MVP — Starting at $12,000: Larger multi-feature products, scoped after the architecture sprint.
+- Managed Hosting & Support — Starting at $500/mo: Ongoing hosting, monitoring, backups, updates, and light fixes so you never have to manage infrastructure.
 
-Final pricing is set on a call.
+Scope and timeline are confirmed in the Architecture & Scope Sprint.
 
 # Availability
 

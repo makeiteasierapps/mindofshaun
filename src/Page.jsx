@@ -5,7 +5,14 @@ import { BookLink } from '@/components/BookLink';
 import { ProjectCard } from '@/components/ProjectCard';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { Button } from '@/components/ui/button';
-import { email, profiles, projects, steps } from '@/content';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { email, offers, profiles, projects, steps } from '@/content';
 
 const Chat = lazy(() =>
     import('@/components/Chat').then((mod) => ({ default: mod.Chat })),
@@ -43,11 +50,11 @@ function Hero() {
                 }}
             >
                 <h1 id="hero-title">
-                    I build AI-powered apps and the systems that run them.
+                    I build full-stack AI web apps and custom internal tools.
                 </h1>
                 <p className="max-w-[42ch] text-[17px] text-parchment">
-                    For founders and small teams who want an AI product built
-                    and shipped. I’m Shaun, in Salt Lake City.
+                    For small businesses and founders. Built and hosted end to
+                    end. I’m Shaun, in Salt Lake City.
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
                     <Button asChild className="w-full sm:w-auto">
@@ -136,6 +143,44 @@ function Process() {
     );
 }
 
+function Services() {
+    return (
+        <section
+            id="services"
+            aria-labelledby="services-title"
+            className="border-t border-line py-16 md:py-24"
+        >
+            <div className={wrap}>
+                <h2 id="services-title">Services & pricing</h2>
+                <p className="max-w-[40em]">
+                    Scope and timeline are confirmed in the Architecture & Scope
+                    Sprint.
+                </p>
+                <div className="flex flex-col gap-6">
+                    {offers.map((offer) => (
+                        <Card key={offer.name}>
+                            <CardHeader>
+                                <CardTitle>
+                                    <h3 className="m-0">{offer.name}</h3>
+                                </CardTitle>
+                                <CardDescription className="text-[17px] tabular-nums text-bone">
+                                    {offer.price}
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="mb-0">{offer.description}</p>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+                <Button asChild className="mt-8 w-full sm:w-auto">
+                    <BookLink />
+                </Button>
+            </div>
+        </section>
+    );
+}
+
 function About() {
     return (
         <section
@@ -150,8 +195,9 @@ function About() {
                     snowboard when there’s snow.
                 </p>
                 <p className="max-w-[40em]">
-                    Novapaxx is my company. I build AI apps for founders and
-                    small teams, and I ship them.
+                    Novapaxx is my company. I build full-stack AI web apps and
+                    custom internal tools for small businesses and founders, and
+                    I host them end to end.
                 </p>
             </div>
         </section>
@@ -226,6 +272,7 @@ export function Page() {
                     >
                         {[
                             ['#work', 'Work'],
+                            ['#services', 'Services'],
                             ['#about', 'About'],
                             ['#contact', 'Contact'],
                         ].map(([href, label]) => (
@@ -245,6 +292,7 @@ export function Page() {
                 <Ask onMatch={setMatch} />
                 <Projects match={match} />
                 <Process />
+                <Services />
                 <About />
                 <Contact />
             </main>
