@@ -121,8 +121,8 @@ def test_registry_accepts_a_second_route_without_new_branches():
         "present_app_plan",
         "dummy_tool",
         "family-aha",
-        "observatory",
-        "hosting",
+        "ai-workflow-studio",
+        "novapaxx",
     }
     assert questions["dummy_tool"].instructions == dummy.instructions
     nouls = {"present_app_plan": 0.1, "dummy_tool": 0.4, "extract_instructions": 0.0, "unrelated": 0.0}
@@ -172,8 +172,8 @@ def test_one_request_carries_every_question_and_logs_probabilities_only(monkeypa
         "unrelated",
         "present_app_plan",
         "family-aha",
-        "observatory",
-        "hosting",
+        "ai-workflow-studio",
+        "novapaxx",
     ]
     assert fake.state == {
         "conversation": [
@@ -298,8 +298,8 @@ def _scored(**projects: float) -> dict[str, float]:
         "unrelated": 0.01,
         "present_app_plan": 0.1,
         "family-aha": 0.1,
-        "observatory": 0.1,
-        "hosting": 0.1,
+        "ai-workflow-studio": 0.1,
+        "novapaxx": 0.1,
     }
     nouls.update(projects)
     return nouls
@@ -312,14 +312,14 @@ def test_match_only_when_the_top_project_is_strictly_above_threshold(monkeypatch
     with caplog.at_level("INFO", logger="app.decision"):
         above = asyncio.run(decide(FakeJev(_scored(**{"family-aha": 0.82})), _messages(secret)))
         equal = asyncio.run(decide(FakeJev(_scored(**{"family-aha": 0.6})), _messages(secret)))
-        below = asyncio.run(decide(FakeJev(_scored(**{"observatory": 0.59})), _messages(secret)))
+        below = asyncio.run(decide(FakeJev(_scored(**{"novapaxx": 0.59})), _messages(secret)))
     assert above.match is not None
     assert above.match.id == "family-aha"
     assert above.match.probability == 0.82
-    assert [item.id for item in above.projects] == ["family-aha", "observatory", "hosting"]
+    assert [item.id for item in above.projects] == ["family-aha", "ai-workflow-studio", "novapaxx"]
     assert equal.match is None
     assert below.match is None
-    assert below.projects[0].id == "observatory"
+    assert below.projects[0].id == "novapaxx"
     assert "family-aha=0.8200" in caplog.text
     assert secret not in caplog.text
     assert "illustrated" not in caplog.text
@@ -344,10 +344,10 @@ def test_blocked_turn_ranks_projects_and_sends_no_match(monkeypatch):
 
 
 def test_rank_orders_by_probability_and_breaks_ties_in_registry_order():
-    ranked = rank_projects({"family-aha": 0.2, "observatory": 0.9, "hosting": 0.9})
+    ranked = rank_projects({"family-aha": 0.2, "ai-workflow-studio": 0.9, "novapaxx": 0.9})
     assert [(item.id, item.probability) for item in ranked] == [
-        ("observatory", 0.9),
-        ("hosting", 0.9),
+        ("ai-workflow-studio", 0.9),
+        ("novapaxx", 0.9),
         ("family-aha", 0.2),
     ]
 
@@ -360,13 +360,18 @@ def test_dummy_project_can_win_without_new_ranking_code(monkeypatch):
         true="They asked for the dummy project.",
         false="They described one of the other projects.",
     )
-    fake = FakeJev(_scored(dummy=0.91, hosting=0.4))
+    fake = FakeJev(_scored(dummy=0.91, novapaxx=0.4))
     decision = asyncio.run(decide(fake, _messages("the dummy"), projects=(*PROJECTS, dummy)))
     assert fake.calls == 1
     assert "dummy" in fake.question_ids
     assert decision.match is not None
     assert decision.match.id == "dummy"
-    assert [item.id for item in decision.projects] == ["dummy", "hosting", "family-aha", "observatory"]
+    assert [item.id for item in decision.projects] == [
+        "dummy",
+        "novapaxx",
+        "family-aha",
+        "ai-workflow-studio",
+    ]
 
 
 def test_content_project_ids_match_the_registry():

@@ -23,34 +23,48 @@ export const projects = [
     {
         id: 'family-aha',
         title: 'Family AHA',
-        lede: 'A family evening app that writes, checks, and illustrates each day for that household.',
-        body: 'Parents needed a short evening ritual they would actually repeat, without generic copy or shaky facts. I built an app that writes each day’s session, researches facts from real sources, and adds a night story plus a letter from each kid’s animal guide. Families get something that feels like theirs, and I host it live.',
-        stack: ['React', 'FastAPI', 'Claude', 'OpenAI', 'Stripe'],
-        image: {
-            src: '/work/family-aha/05-guide-letter.webp',
-            alt: "A letter from Sam's guide, Forest, titled The One Who Owns It, with a challenge for the week.",
-            width: 800,
-            height: 767,
-        },
+        lede: 'A consumer AI web app that writes personalized family stories.',
+        body: 'Parents get stories made for their household, with multi-model AI generation, synced voice narration, and image generation. Families sign in with their own accounts and pay through Stripe. I built it and host it live.',
+        stack: ['React', 'FastAPI', 'Claude', 'Voice', 'Stripe'],
         href: 'https://familyaha.com',
         linkLabel: 'familyaha.com',
-        visual: 'Live family app',
     },
     {
-        id: 'observatory',
-        title: 'Novapaxx / Observatory',
-        lede: 'AI that watches a cluster and stays quiet until a person is needed.',
-        body: 'A cluster throws off more alerts than anyone should watch, and a page for every blip trains people to ignore them. I built a watcher that groups those signals, handles the safe fixes, and waits when a change should not run on its own. You hear about it when a situation needs a person.',
-        stack: ['Kubernetes', 'FastAPI', 'TypeSafe', 'Discord'],
-        visual: 'Quiet operations',
+        id: 'ai-workflow-studio',
+        title: 'AI Workflow Studio',
+        lede: 'An internal AI control center and test bench, built inside Family AHA.',
+        body: 'Production AI stays reliable when someone can see and steer it. The studio groups prompts by workflow, lets me test overrides, tracks cost, and puts safety guardrails on paid actions so live generation stays controllable.',
+        stack: ['React', 'FastAPI', 'Prompts', 'Cost tracking', 'Guardrails'],
     },
     {
-        id: 'hosting',
-        title: 'Hosting platform',
-        lede: 'Apps ship from a template onto a cluster I run.',
-        body: 'Small teams should not have to babysit servers after launch. I built a hosting setup that takes an app from a template to a live deployment, then keeps it running. Family AHA runs there, and so does the rest of what I host.',
-        stack: ['Kubernetes', 'GitOps', 'Hosting'],
-        visual: 'Hosted and watched',
+        id: 'novapaxx',
+        title: 'Novapaxx',
+        lede: 'A managed hosting platform with an Observatory control plane.',
+        body: 'Apps deploy automatically, secrets stay encrypted, and backups run on a schedule with disaster recovery ready. Observatory watches operations with AI and stays quiet until a person is needed. This is what backs Managed Hosting & Support.',
+        stack: ['Kubernetes', 'GitOps', 'Backups', 'TypeSafe', 'Hosting'],
+    },
+];
+
+export const capabilities = [
+    {
+        label: 'Customer-facing AI assistant',
+        prompt: 'Help me scope a customer-facing AI assistant for my business',
+    },
+    {
+        label: 'Internal workflow automation',
+        prompt: 'Help me scope an internal workflow automation tool for my business',
+    },
+    {
+        label: 'Document & data extraction dashboard',
+        prompt: 'Help me scope a document and data extraction dashboard for my business',
+    },
+    {
+        label: 'Voice or vision AI prototype',
+        prompt: 'Help me scope a voice or vision AI prototype for my business',
+    },
+    {
+        label: 'Custom web app + managed hosting',
+        prompt: 'Help me scope a custom web app with managed hosting for my business',
     },
 ];
 

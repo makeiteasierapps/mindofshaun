@@ -388,9 +388,10 @@ function hasPlan(messages) {
     );
 }
 
-export function Chat({ onMatch = reportNothing }) {
+export function Chat({ onMatch = reportNothing, prefill = null }) {
     const reduce = usePrefersReducedMotion();
     const [draft, setDraft] = useState('');
+    const inputRef = useRef(null);
     const { messages, sendMessage, setMessages, status, stop, error, regenerate, clearError } = useChat({
         transport,
     });
@@ -415,6 +416,17 @@ export function Chat({ onMatch = reportNothing }) {
     useEffect(() => {
         onMatch(closestRef.current);
     }, [closestKey, onMatch]);
+
+    useEffect(() => {
+        if (!prefill?.text) {
+            return undefined;
+        }
+        setDraft(prefill.text);
+        const frame = requestAnimationFrame(() => {
+            inputRef.current?.focus();
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [prefill]);
 
     useEffect(() => {
         if (status !== 'error') {
@@ -638,6 +650,7 @@ export function Chat({ onMatch = reportNothing }) {
                         <FieldLabel htmlFor="chat-message">Message</FieldLabel>
                         <InputGroup>
                             <InputGroupTextarea
+                                ref={inputRef}
                                 id="chat-message"
                                 name="message"
                                 rows={2}

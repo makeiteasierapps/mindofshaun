@@ -12,7 +12,7 @@ I like clear structure from day one: define the scope, agree on milestones, buil
 
 # Career story
 
-I first got into programming in 8th through 10th grade—back before CSS even existed—tinkering in MS-DOS and building my school's website. Losing my brother on my 15th birthday pulled me away from tech for about twenty years. I came back to Python before COVID, went through a coding boot camp during the hiring boom around age 40, and used GPT-3 as a tutor the whole way through. My earliest projects were AI pipelines and GPT-3 landing pages, and I've been building with OpenAI and newer models ever since the APIs launched.
+I first got into programming in 8th through 10th grade—back before CSS even existed—tinkering in MS-DOS and building my school's website. Losing my brother on my 15th birthday pulled me away from tech for about twenty years. I came back to Python before COVID, went through a coding boot camp during the hiring boom around age 40, and used GPT-3 as a tutor the whole way through. Early on after returning to code, I dove into C++ at the hardware level to contribute to an open-source AI wearable project, which showed I pick up unfamiliar, hard technical problems fast. My earliest projects were AI pipelines and GPT-3 landing pages, and I've been building with OpenAI and newer models ever since the APIs launched.
 
 # What I'm like to work with
 

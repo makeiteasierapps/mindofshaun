@@ -110,21 +110,21 @@ class ProjectScore:
 PROJECTS: tuple[ProjectRoute, ...] = (
     ProjectRoute(
         id="family-aha",
-        instructions="the visitor's idea is closest to a family app whose evening is written, checked, and illustrated for that family",
-        true="They describe a product for one family: an evening ritual, a story or letter for a child, or facts and pictures made for that family.",
-        false="They describe watching a cluster, shipping apps onto a cluster, or a product that is not for a family.",
+        instructions="the visitor's idea is closest to a consumer AI web app that writes personalized family stories",
+        true="They describe a product for families or consumers: personalized stories, voice narration, generated images, user accounts, or payments for that household.",
+        false="They describe an internal prompt studio, production AI controls, managed hosting, or cluster operations.",
     ),
     ProjectRoute(
-        id="observatory",
-        instructions="the visitor's idea is closest to AI that watches a cluster and stays quiet until a person is needed",
-        true="They describe something that watches signals and stays quiet until a person has to decide.",
-        false="They describe a family ritual, or how an app is built from a template and rolled onto a cluster, and nobody is watching it.",
+        id="ai-workflow-studio",
+        instructions="the visitor's idea is closest to an internal AI control center and test bench",
+        true="They describe a prompt library, override testing, cost tracking, or safety guardrails for production AI.",
+        false="They describe a consumer family story app, or managed hosting with deployments, backups, and ops monitoring.",
     ),
     ProjectRoute(
-        id="hosting",
-        instructions="the visitor's idea is closest to apps that ship from a template onto a cluster Shaun runs",
-        true="They describe starting from a template, publishing an image, or rolling an app onto a cluster.",
-        false="They describe a family evening ritual, or an AI that watches a cluster and waits for a person.",
+        id="novapaxx",
+        instructions="the visitor's idea is closest to a managed hosting platform with an Observatory control plane",
+        true="They describe automated deployments, encrypted secrets, backups, disaster recovery, or AI ops monitoring for hosted apps.",
+        false="They describe a consumer family story app, or an internal prompt library and AI test bench.",
     ),
 )
 

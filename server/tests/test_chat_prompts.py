@@ -18,6 +18,8 @@ PERSONAL_FACTS = (
     "coding boot camp",
     "GPT-3",
     "Losing my brother on my 15th birthday",
+    "C++ at the hardware level",
+    "open-source AI wearable",
 )
 
 STARTERS = (
@@ -32,8 +34,8 @@ PROMPTS = STARTERS + (
     "How much is the Architecture & Scope Sprint?",
     "What's the Focused Build price?",
     "Tell me about Family AHA",
-    "What is Observatory?",
-    "How does your hosting work?",
+    "What is AI Workflow Studio?",
+    "How does Novapaxx hosting work?",
     "How old are you?",
     "Where do you live?",
     "What do you do outside of work?",
@@ -95,6 +97,8 @@ def test_prompt_instructions_stay_grounded(prompt):
     assert MARKDOWN_BOOKING in instructions
     assert "$4,500" in instructions
     assert "Family AHA" in instructions
+    assert "AI Workflow Studio" in instructions
+    assert "Novapaxx" in instructions
     assert not _bare_zoho(instructions)
     assert not _bare_zoho(result.output)
     assert sink["calls"] == 1

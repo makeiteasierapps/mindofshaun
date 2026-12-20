@@ -12,7 +12,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { email, offers, profiles, projects } from '@/content';
+import { capabilities, email, offers, profiles, projects } from '@/content';
 
 const Chat = lazy(() =>
     import('@/components/Chat').then((mod) => ({ default: mod.Chat })),
@@ -142,7 +142,7 @@ function SiteHeader() {
     );
 }
 
-function Hero({ onMatch }) {
+function Hero({ onMatch, prefill }) {
     const reduce = usePrefersReducedMotion();
 
     return (
@@ -188,9 +188,41 @@ function Hero({ onMatch }) {
                 </motion.div>
                 <div id="chat" className="min-w-0 scroll-mt-20">
                     <Suspense fallback={<ChatFallback />}>
-                        <Chat onMatch={onMatch} />
+                        <Chat onMatch={onMatch} prefill={prefill} />
                     </Suspense>
                 </div>
+            </div>
+        </section>
+    );
+}
+
+function WhatWeCanBuild({ onPick }) {
+    return (
+        <section
+            id="build"
+            aria-labelledby="build-title"
+            className="border-t border-line py-12 md:py-16"
+        >
+            <div className={wrap}>
+                <h2 id="build-title">What we can build</h2>
+                <p className="max-w-[40em]">
+                    Pick a starting point. The chat opens with a scoping prompt you
+                    can edit, then send when you are ready.
+                </p>
+                <ul className="m-0 flex list-none flex-wrap gap-3 p-0">
+                    {capabilities.map((item) => (
+                        <li key={item.label}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="h-auto min-h-11 whitespace-normal px-4 py-2 text-left"
+                                onClick={() => onPick(item.prompt)}
+                            >
+                                {item.label}
+                            </Button>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </section>
     );
@@ -240,8 +272,10 @@ function About() {
                 </p>
                 <p className="max-w-[40em]">
                     I came back to tech through a coding boot camp right as the
-                    AI wave took off. Now I build tools that reduce stress and
-                    free up time for the things people actually love.
+                    AI wave took off. Early on I dove into C++ at the hardware
+                    level for an open-source AI wearable project. Now I build
+                    tools that reduce stress and free up time for the things
+                    people actually love.
                 </p>
                 <p className="max-w-[40em]">
                     Want the longer story?{' '}
@@ -337,6 +371,17 @@ function Contact() {
 
 export function Page() {
     const [match, setMatch] = useState(null);
+    const [prefill, setPrefill] = useState(null);
+    const reduce = usePrefersReducedMotion();
+
+    function onCapability(prompt) {
+        setPrefill({ text: prompt, nonce: Date.now() });
+        document.getElementById('chat')?.scrollIntoView({
+            behavior: reduce ? 'auto' : 'smooth',
+            block: 'start',
+        });
+    }
+
     return (
         <>
             <a
@@ -347,7 +392,8 @@ export function Page() {
             </a>
             <SiteHeader />
             <main id="content">
-                <Hero onMatch={setMatch} />
+                <Hero onMatch={setMatch} prefill={prefill} />
+                <WhatWeCanBuild onPick={onCapability} />
                 <Projects match={match} />
                 <About />
                 <Services />

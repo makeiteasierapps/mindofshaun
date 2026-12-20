@@ -28,28 +28,11 @@ export function ProjectCard({ project, matched = false, probability = null }) {
                 <CardTitle>
                     <h3 className="m-0">{project.title}</h3>
                 </CardTitle>
-                <CardDescription>{project.lede}</CardDescription>
+                <CardDescription className="text-[15px] leading-6 text-parchment">
+                    {project.lede}
+                </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-1 flex-col gap-4">
-                {project.image ? (
-                    <div className="flex justify-center overflow-hidden rounded-[8px] border border-line bg-panel p-3">
-                        <img
-                            src={project.image.src}
-                            alt={project.image.alt}
-                            width={project.image.width}
-                            height={project.image.height}
-                            loading="lazy"
-                            decoding="async"
-                            className="h-auto max-h-56 w-auto max-w-full object-contain"
-                        />
-                    </div>
-                ) : (
-                    <div className="flex min-h-28 items-end rounded-[8px] border border-line bg-panel px-4 py-4">
-                        <p className="m-0 max-w-none text-[15px] font-semibold text-bone">
-                            {project.visual}
-                        </p>
-                    </div>
-                )}
+            <CardContent className="flex flex-1 flex-col">
                 <p className="mb-0">{project.body}</p>
             </CardContent>
             <CardFooter className="mt-auto flex-col items-start gap-4">

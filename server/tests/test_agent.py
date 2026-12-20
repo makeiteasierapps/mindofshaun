@@ -61,6 +61,8 @@ def test_off_topic_redirect_does_not_call_the_plan_tool():
     assert "redirect" in instructions.lower()
     assert "Do not answer the off-topic question" in instructions
     assert "Family AHA" in instructions
+    assert "AI Workflow Studio" in instructions
+    assert "Novapaxx" in instructions
     assert "Architecture & Scope Sprint" in instructions
     assert "Focused Build (Prototype / V1)" in instructions
     assert "Full MVP" in instructions
@@ -201,6 +203,8 @@ def test_personal_file_has_approved_facts_and_no_todos():
     assert "coding boot camp" in visible
     assert "GPT-3" in visible
     assert "Losing my brother on my 15th birthday" in visible
+    assert "C++ at the hardware level" in visible
+    assert "open-source AI wearable" in visible
     instructions = load_instructions()
     assert "I'm 43 and based in Salt Lake City." in instructions
     assert "snowboarding in the winter and rock climbing" in instructions

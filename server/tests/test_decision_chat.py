@@ -198,8 +198,8 @@ def test_match_streams_when_the_decision_chip_is_off(monkeypatch):
             "unrelated": 0.1,
             "present_app_plan": 0.2,
             "family-aha": 0.82,
-            "observatory": 0.2,
-            "hosting": 0.1,
+            "ai-workflow-studio": 0.2,
+            "novapaxx": 0.1,
         }
     )
     sink: dict = {}
@@ -224,8 +224,8 @@ def test_threshold_and_block_send_no_project_match(monkeypatch):
             "unrelated": 0.1,
             "present_app_plan": 0.2,
             "family-aha": 0.6,
-            "observatory": 0.2,
-            "hosting": 0.1,
+            "ai-workflow-studio": 0.2,
+            "novapaxx": 0.1,
         }
     )
     sink: dict = {}
@@ -241,8 +241,8 @@ def test_threshold_and_block_send_no_project_match(monkeypatch):
             "unrelated": 0.96,
             "present_app_plan": 0.8,
             "family-aha": 0.91,
-            "observatory": 0.2,
-            "hosting": 0.1,
+            "ai-workflow-studio": 0.2,
+            "novapaxx": 0.1,
         }
     )
     sink.clear()

@@ -24,42 +24,37 @@ Full-stack AI web apps and custom internal tools for small businesses and founde
 
 ## Family AHA
 
-A production family app whose daily ritual is written, fact-checked, illustrated, and personalized by a multi-stage AI pipeline. Live at https://familyaha.com. $8.88/month with a 7-day trial. I own it, and it runs on my own platform.
+A consumer AI web app that writes personalized family stories. Live at https://familyaha.com. $8.88/month with a 7-day trial. I own it, and it runs on Novapaxx.
 
-Families need a short evening ritual they'll actually repeat. Generic AI copy goes stale, repeats itself, and can't be trusted with facts a kid might remember. It also has to feel like it belongs to this family, not a template.
+Families get stories made for their household. The app uses multi-model AI generation, synced voice narration, and image generation. Families sign in with their own accounts and pay through Stripe.
 
-The app writes each day's session as structured output, researches Did You Know and Wonder from real sources, then writes the night's story and a letter from each kid's animal guide. A faster model rewrites anything that overlaps a past session, Flux paints a wordless illustration for each card, and claims are checked against Wikipedia, OpenAlex, and Tavily. Prompts stay versioned, each stage runs as a job you can watch, and every model call is logged with its cost.
+The daily ritual is written, fact-checked, illustrated, and personalized for that family. Generic AI copy goes stale and can't be trusted with facts a kid might remember. The app writes each day's session, researches facts from real sources, and adds a night story plus a letter from each kid's animal guide.
 
-- Session writer. Claude writes each day's session as validated structured output. Earlier sessions go in as lines it isn't allowed to reuse.
-- Grounded fact cards. Did You Know and Wonder aren't free-written. The model proposes what to research, the pipeline pulls real sources, and the cards are written from those passages. A ledger blocks reusing a fact.
-- Uniqueness checks. A faster Claude model compares each session to past ones and rewrites only the parts that overlap.
-- Daily story and guide letters. A second pass writes the night's story with its own rules against repeating plots. Each kid's animal guide gets an AI-written reason for the match, then writes letters in that voice, adapted to the kid's age.
-- Session art. An LLM turns each finished card into an image prompt, and Flux 2 Pro paints a wordless illustration for it.
-- Fact-check and repair. Claims are searched across Wikipedia, OpenAlex, and Tavily, then judged as supported, unsupported, or contradicted. A bad sentence can be swapped for another fact from the same sources.
-- Family portraits. One uploaded photo gets repainted into a curated world. A vision model checks that the same people came back and repaints once if they didn't.
-- Engineering. Every prompt is versioned in an admin studio. Generation runs as async jobs with progress for each stage, outputs are checked against a schema, and every provider call is logged with its cost.
+Stack: React, FastAPI, Claude, OpenAI, voice narration, image generation, user accounts, Stripe.
 
-Stack: React, Tailwind, shadcn/ui, FastAPI, MongoDB, Ory Kratos, Stripe, Claude (Opus, Sonnet, Haiku), OpenAI, Flux 2 Pro, Tavily, TypeSafe Jev.
+## AI Workflow Studio
 
-## Novapaxx / Observatory
+An internal AI control center and test bench, built inside Family AHA.
 
-AI that watches a cluster and stays quiet until a person is needed.
+Production AI stays reliable when someone can see and steer it. The studio groups prompts by workflow, lets me test overrides, tracks cost, and puts safety guardrails on paid actions so live generation stays controllable.
 
-A Kubernetes cluster produces more signals than a person should watch, and a page for every blip is a page nobody reads. Observatory opens a situation from those signals, and a judgment model classifies it into a closed playbook. Reversible fixes can run on their own. Anything else waits for a person, because the model proposes and code decides whether a write happens.
+Every prompt is versioned. Generation runs as jobs you can watch. Outputs are checked against a schema, and every provider call is logged with its cost.
 
-Stack: Kubernetes, Flux, FastAPI, MongoDB, TypeSafe, Discord.
+Stack: React, FastAPI, prompt library, override testing, cost tracking, paid-action guardrails.
 
-## Hosting platform
+## Novapaxx
 
-Apps ship from a template onto a cluster I run.
+A unified managed hosting platform and Observatory control plane. This is what backs the Managed Hosting & Support tier.
 
-An app starts from a template, publishes an image to GHCR, and rolls out through Flux onto the Kubernetes cluster. Family AHA runs there, and so does the rest of what I host.
+Apps deploy automatically, secrets stay encrypted, and backups run on a schedule with disaster recovery ready. An app starts from a template, publishes an image, and rolls out onto the Kubernetes cluster I run. Family AHA runs there, and so does the rest of what I host.
 
-Stack: Flux, Kubernetes, GitOps, GHCR.
+Observatory watches the cluster with AI and stays quiet until a person is needed. A judgment model classifies a situation into a closed playbook. Reversible fixes can run on their own. Anything else waits for a person, because the model proposes and code decides whether a write happens.
+
+Stack: Kubernetes, GitOps, FastAPI, TypeSafe, encrypted secrets, scheduled backups, disaster recovery, AI ops monitoring.
 
 # Skills
 
-Technologies in the work above, not a separate resume: React, Tailwind, shadcn/ui, FastAPI, MongoDB, Ory Kratos, Stripe, Claude (Opus, Sonnet, Haiku), OpenAI, Flux, Flux 2 Pro, Tavily, TypeSafe, TypeSafe Jev, Kubernetes, GitOps, GHCR, Discord.
+Technologies in the work above, not a separate resume: React, Tailwind, shadcn/ui, FastAPI, MongoDB, Ory Kratos, Stripe, Claude (Opus, Sonnet, Haiku), OpenAI, voice narration, image generation, Flux, Flux 2 Pro, Tavily, TypeSafe, TypeSafe Jev, Kubernetes, GitOps, GHCR, Discord, prompt library, cost tracking, encrypted secrets, scheduled backups.
 
 # Services and pricing
 
