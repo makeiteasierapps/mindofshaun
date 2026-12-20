@@ -364,7 +364,6 @@ function ProjectMatchLink({ match, reduce }) {
         }
         event.preventDefault();
         card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-        card.focus({ preventScroll: true });
     }
 
     return (

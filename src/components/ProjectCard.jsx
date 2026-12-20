@@ -16,8 +16,7 @@ export function ProjectCard({ project, matched = false, probability = null }) {
     return (
         <Card
             id={project.id}
-            tabIndex={-1}
-            className="flex h-full flex-col focus:outline-solid focus:outline-2 focus:outline-offset-2 focus:outline-brass"
+            className="flex h-full scroll-mt-[4.5rem] flex-col md:scroll-mt-[4.75rem]"
         >
             <CardHeader>
                 {matched ? (
