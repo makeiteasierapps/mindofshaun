@@ -42,7 +42,7 @@ BOOKING_URL = (
 
 CANNED_REPLY = (
     "I can talk about Shaun, his work, how he ships an app, or turn an idea into a plan. "
-    f"If you'd rather talk it through, his booking page is {BOOKING_URL}"
+    f"If you'd rather talk it through, [Book a call]({BOOKING_URL})."
 )
 
 

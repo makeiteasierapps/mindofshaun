@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BookLink } from '@/components/BookLink';
 import { DecisionChip, decisionData, projectMatch } from '@/components/DecisionChip';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { withBookingMarkdown } from '@/lib/bookingMarkdown';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Bubble, BubbleContent } from '@/components/ui/bubble';
 import { Button } from '@/components/ui/button';
@@ -44,11 +45,11 @@ const MAX_TURNS = 12;
 const PLAN_TOOL = 'tool-present_app_plan';
 
 const STARTERS = [
-    'Turn my idea into an app plan',
-    'What have you built with AI?',
-    'How would you work with me?',
-    'What does Novapaxx do?',
     'How did you get into this?',
+    'What have you built with AI?',
+    'Turn my idea into an app plan',
+    'What would a build cost?',
+    'How would you work with me?',
 ];
 
 const safeRehypePlugins = Object.fromEntries(
@@ -303,7 +304,7 @@ function PlanCard({ part }) {
     );
 }
 
-function AssistantText({ text, live, reduce }) {
+export function AssistantText({ text, live, reduce }) {
     return (
         <Streamdown
             className={markdownClass}
@@ -333,7 +334,7 @@ function AssistantText({ text, live, reduce }) {
                 ),
             }}
         >
-            {text}
+            {withBookingMarkdown(text)}
         </Streamdown>
     );
 }
@@ -409,6 +410,7 @@ export function Chat({ onMatch = reportNothing }) {
     const closestKey = closest ? `${closest.id}:${closest.probability}` : '';
     const closestRef = useRef(closest);
     closestRef.current = closest;
+    const empty = messages.length === 0;
 
     useEffect(() => {
         onMatch(closestRef.current);
@@ -456,7 +458,37 @@ export function Chat({ onMatch = reportNothing }) {
     }
 
     return (
-        <div className="flex h-[min(36rem,70dvh)] flex-col overflow-hidden rounded-[8px] border border-border bg-card">
+        <div
+            className={
+                empty
+                    ? 'flex flex-col overflow-hidden rounded-[8px] border border-border bg-card'
+                    : 'flex h-[min(32rem,62dvh)] flex-col overflow-hidden rounded-[8px] border border-border bg-card lg:h-[min(40rem,74dvh)]'
+            }
+        >
+            {empty ? (
+                <div className="flex flex-col gap-3 px-3 py-3">
+                    <p className="m-0 max-w-none text-[15px] font-semibold text-bone">
+                        Shaun's AI
+                    </p>
+                    <p className="m-0 max-w-none text-[15px]">
+                        Ask about Shaun, his work, or start with one of these.
+                    </p>
+                    <div className="flex flex-col gap-2">
+                        {STARTERS.map((starter) => (
+                            <Button
+                                key={starter}
+                                type="button"
+                                variant="outline"
+                                className="h-auto min-h-11 w-full whitespace-normal px-3 text-left text-[14px]"
+                                disabled={busy || locked || resting}
+                                onClick={() => submitText(starter)}
+                            >
+                                {starter}
+                            </Button>
+                        ))}
+                    </div>
+                </div>
+            ) : (
             <MessageScrollerProvider
                 autoScroll={messages.length > 0}
                 defaultScrollPosition="start"
@@ -469,32 +501,6 @@ export function Chat({ onMatch = reportNothing }) {
                             aria-relevant="additions text"
                             className="px-3 py-3"
                         >
-                            {messages.length === 0 ? (
-                                <MessageScrollerItem messageId="greeting">
-                                    <Message align="start">
-                                        <MessageContent>
-                                            <MessageHeader>Shaun's AI</MessageHeader>
-                                            <p className="m-0 max-w-none px-3 text-[15px]">
-                                                Ask about Shaun, his work, or start with one of these.
-                                            </p>
-                                            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                                                {STARTERS.map((starter) => (
-                                                    <Button
-                                                        key={starter}
-                                                        type="button"
-                                                        variant="outline"
-                                                        className="h-auto min-h-12 w-full whitespace-normal text-left sm:w-auto"
-                                                        disabled={busy || locked || resting}
-                                                        onClick={() => submitText(starter)}
-                                                    >
-                                                        {starter}
-                                                    </Button>
-                                                ))}
-                                            </div>
-                                        </MessageContent>
-                                    </Message>
-                                </MessageScrollerItem>
-                            ) : null}
                             {messages.map((message, index) => {
                                 const live =
                                     busy &&
@@ -622,9 +628,10 @@ export function Chat({ onMatch = reportNothing }) {
                     <MessageScrollerButton />
                 </MessageScroller>
             </MessageScrollerProvider>
+            )}
             <form
                 onSubmit={onSubmit}
-                className="flex shrink-0 flex-col gap-3 border-t border-border p-3"
+                className="flex shrink-0 flex-col gap-2 border-t border-border p-3"
             >
                 <FieldGroup>
                     <Field data-disabled={locked || resting ? true : undefined}>
@@ -633,7 +640,7 @@ export function Chat({ onMatch = reportNothing }) {
                             <InputGroupTextarea
                                 id="chat-message"
                                 name="message"
-                                rows={3}
+                                rows={2}
                                 value={draft}
                                 maxLength={MAX_CHARS}
                                 disabled={locked || resting}

@@ -23,22 +23,9 @@ export const projects = [
     {
         id: 'family-aha',
         title: 'Family AHA',
-        lede: 'A family app whose evening is written, checked, and illustrated for that family.',
-        body: 'The day comes out as a session, researched fact cards, a night story, and a letter from each kid’s animal guide. Overlaps get rewritten, Flux paints the cards, and claims are checked against real sources. Prompts are versioned, each stage is a job you can watch, and every model call is logged with its cost.',
-        stack: [
-            'React',
-            'Tailwind',
-            'shadcn/ui',
-            'FastAPI',
-            'MongoDB',
-            'Ory Kratos',
-            'Stripe',
-            'Claude',
-            'OpenAI',
-            'Flux',
-            'Tavily',
-            'TypeSafe',
-        ],
+        lede: 'A family evening app that writes, checks, and illustrates each day for that household.',
+        body: 'Parents needed a short evening ritual they would actually repeat, without generic copy or shaky facts. I built an app that writes each day’s session, researches facts from real sources, and adds a night story plus a letter from each kid’s animal guide. Families get something that feels like theirs, and I host it live.',
+        stack: ['React', 'FastAPI', 'Claude', 'OpenAI', 'Stripe'],
         image: {
             src: '/work/family-aha/05-guide-letter.webp',
             alt: "A letter from Sam's guide, Forest, titled The One Who Owns It, with a challenge for the week.",
@@ -47,20 +34,23 @@ export const projects = [
         },
         href: 'https://familyaha.com',
         linkLabel: 'familyaha.com',
+        visual: 'Live family app',
     },
     {
         id: 'observatory',
         title: 'Novapaxx / Observatory',
         lede: 'AI that watches a cluster and stays quiet until a person is needed.',
-        body: 'Signals open a situation, and a judgment model files it in a closed playbook. Reversible fixes can run on their own. Anything else waits, because the model proposes and code decides whether a write happens.',
-        stack: ['Kubernetes', 'Flux', 'FastAPI', 'MongoDB', 'TypeSafe', 'Discord'],
+        body: 'A cluster throws off more alerts than anyone should watch, and a page for every blip trains people to ignore them. I built a watcher that groups those signals, handles the safe fixes, and waits when a change should not run on its own. You hear about it when a situation needs a person.',
+        stack: ['Kubernetes', 'FastAPI', 'TypeSafe', 'Discord'],
+        visual: 'Quiet operations',
     },
     {
         id: 'hosting',
         title: 'Hosting platform',
         lede: 'Apps ship from a template onto a cluster I run.',
-        body: 'An app starts from a template, publishes an image to GHCR, and rolls out through Flux onto the Kubernetes cluster. Family AHA runs there, and so does the rest of what I host.',
-        stack: ['Flux', 'Kubernetes', 'GitOps', 'GHCR'],
+        body: 'Small teams should not have to babysit servers after launch. I built a hosting setup that takes an app from a template to a live deployment, then keeps it running. Family AHA runs there, and so does the rest of what I host.',
+        stack: ['Kubernetes', 'GitOps', 'Hosting'],
+        visual: 'Hosted and watched',
     },
 ];
 
@@ -88,23 +78,5 @@ export const offers = [
         price: 'Starting at $500/mo',
         description:
             'Ongoing hosting, monitoring, backups, updates, and light fixes so you never have to manage infrastructure.',
-    },
-];
-
-export const steps = [
-    {
-        n: '01',
-        title: 'Scope',
-        body: 'We name who it’s for, what it has to do, and what stays out.',
-    },
-    {
-        n: '02',
-        title: 'Build',
-        body: 'I design it and ship it to a real deployment, with the AI in the product.',
-    },
-    {
-        n: '03',
-        title: 'Run',
-        body: 'It stays hosted and watched. You hear about it when a situation needs a person.',
     },
 ];

@@ -72,7 +72,7 @@ Scope and timeline are confirmed in the Architecture & Scope Sprint.
 
 # Availability
 
-See open times on my booking page: https://calendar.zoho.com/zc/view/slot-booking/0801123c9bb09de875eb7b8f61644dfc000020310e582af6ee9f62577a4582a3dfb614cb5fc7d62d911772a26e0e34f2aa3fa28ff39c2bc7484069552542ce8e
+See open times on my booking page: [Book a call](https://calendar.zoho.com/zc/view/slot-booking/0801123c9bb09de875eb7b8f61644dfc000020310e582af6ee9f62577a4582a3dfb614cb5fc7d62d911772a26e0e34f2aa3fa28ff39c2bc7484069552542ce8e)
 
 # How this chat decides
 

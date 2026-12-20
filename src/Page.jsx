@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 
 import { BookLink } from '@/components/BookLink';
@@ -12,7 +12,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
-import { email, offers, profiles, projects, steps } from '@/content';
+import { email, offers, profiles, projects } from '@/content';
 
 const Chat = lazy(() =>
     import('@/components/Chat').then((mod) => ({ default: mod.Chat })),
@@ -21,10 +21,18 @@ const LifeField = lazy(() =>
     import('@/LifeField').then((mod) => ({ default: mod.LifeField })),
 );
 
+const NAV = [
+    ['#chat', 'Ask'],
+    ['#work', 'Work'],
+    ['#about', 'About'],
+    ['#services', 'Services'],
+    ['#contact', 'Contact'],
+];
+
 function ChatFallback() {
     return (
         <div
-            className="h-[min(36rem,70dvh)] rounded-[8px] border border-border bg-card"
+            className="min-h-[28rem] rounded-[8px] border border-border bg-card"
             aria-busy="true"
         >
             <span className="sr-only">Loading chat…</span>
@@ -35,53 +43,154 @@ function ChatFallback() {
 const wrap = 'mx-auto w-full max-w-[1120px] px-5 sm:px-8 lg:px-12';
 const textLink =
     'inline-flex min-h-11 items-center text-bone underline underline-offset-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass';
+const navLink =
+    'inline-flex min-h-11 min-w-11 items-center justify-center text-[15px] text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass fine-hover:hover:text-brass';
 
-function Hero() {
-    const reduce = usePrefersReducedMotion();
+function SiteHeader() {
+    const [open, setOpen] = useState(false);
+    const menuId = useId();
+    const buttonRef = useRef(null);
+    const panelRef = useRef(null);
+
+    useEffect(() => {
+        if (!open) {
+            return undefined;
+        }
+
+        function onKey(event) {
+            if (event.key === 'Escape') {
+                setOpen(false);
+                buttonRef.current?.focus();
+            }
+        }
+
+        function onPointer(event) {
+            const target = event.target;
+            if (
+                panelRef.current?.contains(target) ||
+                buttonRef.current?.contains(target)
+            ) {
+                return;
+            }
+            setOpen(false);
+        }
+
+        document.addEventListener('keydown', onKey);
+        document.addEventListener('pointerdown', onPointer);
+        return () => {
+            document.removeEventListener('keydown', onKey);
+            document.removeEventListener('pointerdown', onPointer);
+        };
+    }, [open]);
 
     return (
-        <section id="top" aria-labelledby="hero-title" className={`${wrap} py-16 md:py-24`}>
-            <motion.div
-                initial={reduce ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                    duration: reduce ? 0 : 0.6,
-                    ease: [0.22, 1, 0.36, 1],
-                }}
-            >
-                <h1 id="hero-title">
-                    I build full-stack AI web apps and custom internal tools.
-                </h1>
-                <p className="max-w-[42ch] text-[17px] text-parchment">
-                    For small businesses and founders. Built and hosted end to
-                    end. I’m Shaun, in Salt Lake City.
-                </p>
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-                    <Button asChild className="w-full sm:w-auto">
-                        <BookLink />
-                    </Button>
-                    <Button asChild variant="link" className="w-full sm:w-auto">
-                        <a href="#chat">Try the AI</a>
-                    </Button>
+        <header className="sticky top-0 z-20 border-b border-line bg-ground">
+            <div className={`${wrap} relative flex h-[60px] items-center gap-3`}>
+                <a
+                    href="#top"
+                    className="inline-flex min-h-11 shrink-0 items-center text-[15px] font-semibold text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
+                >
+                    Shaun Offenbacher
+                </a>
+                <nav
+                    aria-label="Sections"
+                    className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex"
+                >
+                    {NAV.map(([href, label]) => (
+                        <a key={href} href={href} className={navLink}>
+                            {label}
+                        </a>
+                    ))}
+                </nav>
+                <div className="ml-auto flex items-center gap-2">
+                    <button
+                        ref={buttonRef}
+                        type="button"
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[6px] px-3 text-[15px] font-semibold text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass md:hidden"
+                        aria-expanded={open}
+                        aria-controls={menuId}
+                        onClick={() => setOpen((value) => !value)}
+                    >
+                        {open ? 'Close' : 'Menu'}
+                    </button>
+                    <BookLink className="inline-flex min-h-11 items-center text-[15px] font-semibold text-bone underline-offset-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass fine-hover:hover:underline" />
                 </div>
-            </motion.div>
-        </section>
+            </div>
+            {open ? (
+                <nav
+                    ref={panelRef}
+                    id={menuId}
+                    aria-label="Sections"
+                    className="border-t border-line bg-ground px-5 py-2 md:hidden"
+                >
+                    <ul className="m-0 flex list-none flex-col p-0">
+                        {NAV.map(([href, label]) => (
+                            <li key={href}>
+                                <a
+                                    href={href}
+                                    className={`${navLink} w-full justify-start`}
+                                    onClick={() => setOpen(false)}
+                                >
+                                    {label}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            ) : null}
+        </header>
     );
 }
 
-function Ask({ onMatch }) {
+function Hero({ onMatch }) {
+    const reduce = usePrefersReducedMotion();
+
     return (
         <section
-            id="chat"
-            aria-labelledby="chat-title"
-            className="border-t border-line py-16 md:py-20"
+            id="top"
+            aria-labelledby="hero-title"
+            className="relative overflow-hidden"
         >
-            <div className={wrap}>
-                <h2 id="chat-title">Ask about me</h2>
-                <p>Ask about me, a project, or how a build would go.</p>
-                <Suspense fallback={<ChatFallback />}>
-                    <Chat onMatch={onMatch} />
+            <div
+                className="pointer-events-none absolute inset-0 opacity-30 [mask-image:linear-gradient(to_bottom,black_0%,black_62%,transparent_100%)]"
+                aria-hidden="true"
+            >
+                <Suspense fallback={null}>
+                    <LifeField />
                 </Suspense>
+            </div>
+            <div
+                className={`${wrap} relative grid items-start gap-10 py-10 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)] lg:gap-12`}
+            >
+                <motion.div
+                    initial={reduce ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                        duration: reduce ? 0 : 0.6,
+                        ease: [0.22, 1, 0.36, 1],
+                    }}
+                >
+                    <h1 id="hero-title">
+                        I build full-stack AI web apps and custom internal tools.
+                    </h1>
+                    <p className="max-w-[42ch] text-[17px] text-parchment">
+                        For small businesses and founders. Built and hosted end to
+                        end. I’m Shaun, in Salt Lake City.
+                    </p>
+                    <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                        <Button asChild className="w-full sm:w-auto">
+                            <a href="#chat">Ask the AI</a>
+                        </Button>
+                        <Button asChild variant="outline" className="w-full sm:w-auto">
+                            <BookLink />
+                        </Button>
+                    </div>
+                </motion.div>
+                <div id="chat" className="min-w-0 scroll-mt-20">
+                    <Suspense fallback={<ChatFallback />}>
+                        <Chat onMatch={onMatch} />
+                    </Suspense>
+                </div>
             </div>
         </section>
     );
@@ -100,7 +209,7 @@ function Projects({ match }) {
                 <span className="sr-only" aria-live="polite">
                     {matched ? `Closest example: ${matched.title}.` : ''}
                 </span>
-                <div className="flex flex-col gap-6">
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {projects.map((project) => (
                         <ProjectCard
                             key={project.id}
@@ -115,28 +224,31 @@ function Projects({ match }) {
     );
 }
 
-function Process() {
+function About() {
     return (
         <section
-            id="process"
-            aria-labelledby="process-title"
-            className="border-t border-line py-12 md:py-16"
+            id="about"
+            aria-labelledby="about-title"
+            className="border-t border-line py-16 md:py-20"
         >
             <div className={wrap}>
-                <h2 id="process-title">How I work</h2>
-                <ol className="mt-6 grid list-none gap-0 p-0 md:grid-cols-3">
-                    {steps.map((step) => (
-                        <li key={step.n} className="border-t border-line py-5 md:pr-8">
-                            <span className="mb-2 block text-[15px] font-semibold text-bone">
-                                {step.n}
-                            </span>
-                            <h3>{step.title}</h3>
-                            <p>{step.body}</p>
-                        </li>
-                    ))}
-                </ol>
-                <p className="mt-6 text-bone">
-                    What I ship stays hosted and watched on a platform I built.
+                <h2 id="about-title">About</h2>
+                <p className="max-w-[40em]">
+                    I’m Shaun Offenbacher. I’m 43 and based in Salt Lake City. I
+                    spend as much time outdoors as I can—snowboarding in the
+                    winter and rock climbing when it’s warm.
+                </p>
+                <p className="max-w-[40em]">
+                    I came back to tech through a coding boot camp right as the
+                    AI wave took off. Now I build tools that reduce stress and
+                    free up time for the things people actually love.
+                </p>
+                <p className="max-w-[40em]">
+                    Want the longer story?{' '}
+                    <a href="#chat" className={textLink}>
+                        Ask the AI
+                    </a>
+                    .
                 </p>
             </div>
         </section>
@@ -156,9 +268,9 @@ function Services() {
                     Scope and timeline are confirmed in the Architecture & Scope
                     Sprint.
                 </p>
-                <div className="flex flex-col gap-6">
+                <div className="grid gap-6 md:grid-cols-2">
                     {offers.map((offer) => (
-                        <Card key={offer.name}>
+                        <Card key={offer.name} className="h-full">
                             <CardHeader>
                                 <CardTitle>
                                     <h3 className="m-0">{offer.name}</h3>
@@ -181,41 +293,17 @@ function Services() {
     );
 }
 
-function About() {
-    return (
-        <section
-            id="about"
-            aria-labelledby="about-title"
-            className="border-t border-line py-16 md:py-20"
-        >
-            <div className={wrap}>
-                <h2 id="about-title">About</h2>
-                <p className="max-w-[40em]">
-                    I’m Shaun Offenbacher. I live in Salt Lake City, and I
-                    snowboard when there’s snow.
-                </p>
-                <p className="max-w-[40em]">
-                    Novapaxx is my company. I build full-stack AI web apps and
-                    custom internal tools for small businesses and founders, and
-                    I host them end to end.
-                </p>
-            </div>
-        </section>
-    );
-}
-
 function Contact() {
     return (
         <section
             id="contact"
             aria-labelledby="contact-title"
-            className="border-t border-line bg-panel py-28 md:py-40"
+            className="border-t border-line bg-panel py-20 md:py-28"
         >
             <div className={wrap}>
-                <p className="m-0 text-[15px] font-semibold text-quiet">Contact</p>
                 <h2
                     id="contact-title"
-                    className="mt-3 text-[clamp(2.2rem,5vw,3.5rem)] leading-[1.05]"
+                    className="text-[clamp(2.2rem,5vw,3.5rem)] leading-[1.05]"
                 >
                     Tell me what you want shipped
                 </h2>
@@ -257,54 +345,15 @@ export function Page() {
             >
                 Skip to content
             </a>
-            <header className="sticky top-0 z-20 border-b border-line bg-ground">
-                <div className={`${wrap} flex flex-wrap items-center gap-x-5 gap-y-1 py-3`}>
-                    <a
-                        href="#top"
-                        className="inline-flex min-h-11 items-center text-[15px] font-semibold text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
-                    >
-                        Shaun Offenbacher
-                    </a>
-                    <BookLink className="ml-auto inline-flex min-h-11 items-center text-[15px] font-semibold text-bone underline-offset-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass fine-hover:hover:underline md:order-3" />
-                    <nav
-                        aria-label="Sections"
-                        className="order-3 flex w-full max-w-full flex-wrap gap-x-4 md:order-2 md:w-auto"
-                    >
-                        {[
-                            ['#work', 'Work'],
-                            ['#services', 'Services'],
-                            ['#about', 'About'],
-                            ['#contact', 'Contact'],
-                        ].map(([href, label]) => (
-                            <a
-                                key={href}
-                                href={href}
-                                className="inline-flex min-h-11 min-w-11 items-center justify-center text-[15px] text-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass fine-hover:hover:text-brass"
-                            >
-                                {label}
-                            </a>
-                        ))}
-                    </nav>
-                </div>
-            </header>
+            <SiteHeader />
             <main id="content">
-                <Hero />
-                <Ask onMatch={setMatch} />
+                <Hero onMatch={setMatch} />
                 <Projects match={match} />
-                <Process />
-                <Services />
                 <About />
+                <Services />
                 <Contact />
             </main>
             <footer className="border-t border-line">
-                <div
-                    className="relative h-16 overflow-hidden opacity-40"
-                    aria-hidden="true"
-                >
-                    <Suspense fallback={null}>
-                        <LifeField />
-                    </Suspense>
-                </div>
                 <div className={`${wrap} py-6`}>
                     <p className="m-0 max-w-none text-sm text-quiet">
                         Shaun Offenbacher, Salt Lake City

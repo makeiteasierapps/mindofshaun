@@ -1,39 +1,23 @@
-<!-- TEMPLATE: personal knowledge. Shaun writes this himself and approves it. TODO lines are not facts and must not be quoted or paraphrased by the agent. -->
-
 # Background
 
-<!-- Write where you're from and the short version of who you are, in your own voice. -->
-
-TODO: Replace this line with that background. Until then it is not a fact.
+I'm 43 and based in Salt Lake City. I started building things on computers as a kid, stepped away from tech for a long stretch, came back through a coding boot camp right as the AI wave took off, and now focus on building AI-powered web apps and internal tools.
 
 # Interests
 
-<!-- Already in knowledge.md: "I live in Salt Lake City, and I snowboard whenever there's snow." Do not add a second version here until you write it yourself. -->
-
-<!-- Write the interests you want the chat to mention, in your own voice. -->
-
-TODO: Replace this line with those interests. Until then it is not a fact.
+Outside of software, I spend as much time outdoors as I can—snowboarding in the winter and rock climbing when it's warm. A big reason I build tools is to free up more time for getting outside.
 
 # How I work
 
-<!-- Write how you run a project, in your own voice. -->
-
-TODO: Replace this line with how you work. Until then it is not a fact.
+I like clear structure from day one: define the scope, agree on milestones, build in the open, and ship something real without ego getting in the way. Good workflows and clear communication keep projects calm and moving.
 
 # Career story
 
-<!-- Write how you got into this work, in your own voice. -->
-
-TODO: Replace this line with that story. Until then it is not a fact.
+I first got into programming in 8th through 10th grade—back before CSS even existed—tinkering in MS-DOS and building my school's website. Losing my brother on my 15th birthday pulled me away from tech for about twenty years. I came back to Python before COVID, went through a coding boot camp during the hiring boom around age 40, and used GPT-3 as a tutor the whole way through. My earliest projects were AI pipelines and GPT-3 landing pages, and I've been building with OpenAI and newer models ever since the APIs launched.
 
 # What I'm like to work with
 
-<!-- Write what a collaborator should expect from you, in your own voice. -->
-
-TODO: Replace this line with that description. Until then it is not a fact.
+Direct, practical, and low-ego. I care about building tools that actually reduce stress and give people back time for what they love—not tech for tech's sake. The best fit is a small business owner or founder who wants one reliable builder to bring structure to a rough idea and get it live.
 
 # Things I don't share here
 
-<!-- The chat already declines these: home address or a more exact location than the knowledge files give, family or relationship details, finances, health, contact details other than the public ones. Add a line below only if you want another topic on that list. -->
-
-TODO: Optional extra private topics, in your own voice. This line is not a fact.
+Keep personal family details beyond my career story above, private business relationships, and finances out of chat.

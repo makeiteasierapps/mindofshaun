@@ -1,5 +1,3 @@
-import re
-
 import pytest
 from pydantic import ValidationError
 from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, ToolCallPart, UserPromptPart
@@ -151,8 +149,11 @@ def test_instructions_include_personal_rules_and_no_template_text():
     instructions = load_instructions()
     assert seen["instructions"] == instructions
     assert "I live in Salt Lake City" in instructions
+    assert "I'm 43 and based in Salt Lake City." in instructions
     assert "you don't know" in instructions
     assert "that's one for a call with Shaun" in instructions
+    assert "Always format links as markdown" in instructions
+    assert "[Book a call](" in instructions
     assert "home address" in instructions
     assert "family or relationship details" in instructions
     assert "finances" in instructions
@@ -189,22 +190,18 @@ _PERSONAL_SECTIONS = (
 )
 
 
-def test_personal_template_has_placeholders_and_no_biography():
+def test_personal_file_has_approved_facts_and_no_todos():
     text = PERSONAL_PATH.read_text(encoding="utf-8")
-    assert text.startswith(
-        "<!-- TEMPLATE: personal knowledge. Shaun writes this himself and approves it. "
-        "TODO lines are not facts and must not be quoted or paraphrased by the agent. -->"
-    )
-    bodies = re.split(r"(?m)^# .+$", text)[1:]
-    assert len(bodies) == len(_PERSONAL_SECTIONS)
-    for title, body in zip(_PERSONAL_SECTIONS, bodies, strict=True):
+    for title in _PERSONAL_SECTIONS:
         assert f"# {title}\n" in text
-        assert "TODO:" in body
-        visible = re.sub(r"<!--.*?-->", "", body, flags=re.DOTALL)
-        for line in visible.splitlines():
-            if not line.strip():
-                continue
-            assert re.match(r"^\s*TODO\b", line), line
-    without_comments = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
-    assert "snowboard" not in without_comments
-    assert "Salt Lake" not in without_comments
+    assert "TODO" not in text
+    visible = visible_personal(text)
+    assert "I'm 43 and based in Salt Lake City." in visible
+    assert "snowboarding in the winter and rock climbing" in visible
+    assert "coding boot camp" in visible
+    assert "GPT-3" in visible
+    assert "Losing my brother on my 15th birthday" in visible
+    instructions = load_instructions()
+    assert "I'm 43 and based in Salt Lake City." in instructions
+    assert "snowboarding in the winter and rock climbing" in instructions
+    assert "TODO" not in instructions

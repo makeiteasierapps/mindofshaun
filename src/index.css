@@ -56,13 +56,13 @@
 @layer base {
     html {
         color-scheme: dark;
-        scroll-padding-top: 8rem;
+        scroll-padding-top: 4.5rem;
         background: var(--color-ground);
     }
 
     @media (min-width: 768px) {
         html {
-            scroll-padding-top: 5.5rem;
+            scroll-padding-top: 4.75rem;
         }
     }
 
@@ -84,14 +84,14 @@
         color: var(--color-bone);
         font-weight: 600;
         letter-spacing: -0.03em;
-        scroll-margin-top: 8rem;
+        scroll-margin-top: 4.5rem;
     }
 
     @media (min-width: 768px) {
         h1,
         h2,
         h3 {
-            scroll-margin-top: 5.5rem;
+            scroll-margin-top: 4.75rem;
         }
     }
 
